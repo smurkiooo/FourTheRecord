@@ -16,7 +16,43 @@ The study will compare three models. All three models will use the same catalog 
 2. The second model uses a code from the audio vector of each track.
 3. The third model uses the same codes after one random change in their assignment to tracks.
 
-The algorithm calculates 128 cluster centers from the normalized audio vectors. For each vector, it finds the nearest center. It records the index of that center as one byte. It subtracts the center from the vector. The difference becomes the input for the next level. The four levels give each track a four-byte code.
+## Semantic ID theory
+
+### Code capacity
+
+A semantic ID is an ordered sequence of indices. Track $i$ has one index at each of $M$ levels. Each level has $K$ choices. The set of possible codes is $\mathcal{S}$.
+
+$$
+S_i=(c_{i,1},\ldots,c_{i,M}),\qquad c_{i,m}\in\{0,\ldots,K-1\},\qquad |\mathcal{S}|=K^M
+$$
+
+[Mei et al., *Semantic IDs for Music Recommendation*, §2.1](https://arxiv.org/html/2507.18800v1#S2.SS1)
+
+Recommendo uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
+
+### Residual quantization
+
+Rajput et al. apply residual quantization to the output of a learned encoder. Recommendo starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
+
+$$
+\begin{aligned} r_{i,0}&=x_i,\\ c_{i,m}&=\underset{0\le j<K}{\arg\min}\;\lVert r_{i,m-1}-q_{m,j}\rVert_2^2,\\ r_{i,m}&=r_{i,m-1}-q_{m,c_{i,m}}.\end{aligned}
+$$
+
+[Rajput et al., *Recommender Systems with Generative Retrieval*, §3.1, Fig. 3](https://arxiv.org/pdf/2305.05065v3#page=4)
+
+Subtracting the selected center leaves the part of the vector that the next level must approximate. Recommendo fits the centers with mini-batch k-means at each level.
+
+### Shared vectors and track scores
+
+Li et al. describe how to combine a separate token embedding from each level. Recommendo plans to use their sum with a scale factor of $1/\sqrt{M}$. The planned score follows from the linearity of the dot product.
+
+$$
+v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}E_m[c_{i,m}],\qquad h^\top v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}h^\top E_m[c_{i,m}]
+$$
+
+[Li et al., *Tokens are All You Need*, §3.3.1, Eq. (3)](https://arxiv.org/html/2607.24865v2#S3.SS3.SSS1)
+
+The table $E_m$ contains vectors learned from listening histories. The vector $h$ represents the current history. Tracks with the same index at level $m$ share a row of $E_m$. Tracks with identical full codes receive the same score for a given history.
 
 ## Work to date
 
