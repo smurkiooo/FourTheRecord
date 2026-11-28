@@ -1,45 +1,31 @@
 # Recommendo
 
-This repository is under development. The first version prepares listening histories and builds track codes. Model training and recommendation results will follow.
+[Русская версия](ReadmeRUSSIAN.md) · [Simplified Technical English](ASD-STE100-Readme.md)
 
-Can a next-track recommender keep its accuracy when each song has a four-byte code? Recommendo assigns codes from audio embeddings in [Yambda](https://huggingface.co/datasets/yandex/yambda). Each byte identifies a cluster at one of four levels. Two tracks can share part of a code, so a future model can learn from their listening histories through the same parameters. Tracks keep their original Yambda IDs even when their full codes match.
+This study is in progress. The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
 
-The planned experiment compares a dense track table, audio codes and the same codes shuffled among tracks. The two measurements are the size of the inference package and how often the next track appears in the top 20. Four bytes describes the code for one track. The inference package will also contain model weights and a catalog.
+## Motivation and goals
 
-## Try it without the dataset
+A recommender that learns a separate vector for every track needs a larger table each time its catalog grows. Recommendo asks whether tracks that sound alike can share some of those parameters. Each track gets a four-byte code derived from its audio. The model can then look up a vector for each part of the code and combine the four vectors.
 
-From the repository root, use Python 3.13. The tests create small Parquet files and run them through the split and quantization steps. They also exercise the download checks with a local fixture.
+The target is a fourfold reduction in inference package size with a loss of at most 0.5 percentage points in HitRate@20. Package size includes model weights, track identifiers and any codes used for ranking.
 
-```sh
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-```
+## Study design and algorithm
 
-## Build codes from Yambda
+The planned comparison uses one catalog and the same listening histories for three models. The baseline learns a 32-dimensional vector for each track. The second model uses codes derived from audio. The third uses the same codes reassigned among tracks by a fixed random permutation. The last comparison measures how the original audio assignment performs against that permutation.
 
-The two downloads total 14.18 GB. Allow extra disk space for the temporary vector database and the output files. The downloader checks each file against the SHA-256 digest from the pinned dataset revision. Run these commands in order from the repository root.
+To build the codes, residual k-means fits 128 cluster centers to normalized audio vectors. Each track receives the index of its nearest center as the first byte. The algorithm subtracts that center from the vector and repeats the step on the residual. Four rounds produce the complete code. Tracks with identical codes keep separate catalog entries.
 
-```sh
-python -m recommendo.download
-python -m recommendo.prepare
-python -m recommendo.quantize
-```
+## Work to date
 
-Preparation samples up to 1,000 users who listened during the training window. It keeps plays of at least 50% and counts each track once per user and timestamp. When two different tracks qualify at the same timestamp, it drops that group because the log cannot establish their order.
+The data preparation code selects up to 1,000 Yambda users who listened during the 120-day training period. It counts a play when the listener completed at least half the track. The catalog contains up to 30,000 tracks with valid audio vectors, selected by training frequency. Validation and test each cover the next 14 days after a 30-minute gap.
 
-All users share a 120-day training window and two subsequent 14-day windows. A 30-minute gap separates adjacent windows. The catalog contains up to 30,000 tracks with valid audio vectors, ranked by training frequency. The validation and test files use that same catalog.
+The split and code assignment have passed tests on synthetic listening histories. Model training and full-catalog ranking are pending.
 
-The quantizer fits 128 cluster centers to the normalized audio vectors. It subtracts the assigned center from each vector and fits the next level to the residuals. After four levels, each track has four center indices.
+## Results
 
-## Inspect the output
+Recommendation quality and inference package size have yet to be measured. HitRate@20 will measure how often the next observed track appears among the first 20 recommendations, averaged equally across users.
 
-| Path | Contents |
-| --- | --- |
-| `artifacts/prepared/{train,validation,test}.parquet` | Chronological events per user, with original track IDs |
-| `artifacts/prepared/manifest.json` | Dataset revision, time boundaries and event counts before and after catalog filtering |
-| `artifacts/prepared/item_ids.npy`, `audio.npy` | Sorted track IDs and normalized audio vectors in matching row order |
-| `artifacts/semantic_ids.npz` | Track IDs, a four-column byte array named `codes`, and the four codebooks named `centers` |
+## Conclusion
 
-To rebuild the splits, move the existing `artifacts/prepared` directory first. For a short operating procedure, see the [Simplified Technical English README](ASD-STE100-Readme.md).
+Whether the audio codes meet the size and quality targets remains open.

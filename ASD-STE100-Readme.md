@@ -1,75 +1,33 @@
 # Recommendo
 
-This repository is under development. Future versions will include the recommendation model and the test results.
+This study is in progress. Future versions of this repository will include the model comparisons.
 
 ## Purpose
 
-The software makes a code for each track in a music catalog. Each code contains four bytes. The software uses audio vectors from the Yambda dataset to make the codes. Different tracks can have the same code. Each track keeps its original identifier.
+A model can store one vector for each track. When the catalog grows, this table needs more memory. This study examines a different method. Tracks with similar audio can use some of the same model parameters.
 
-## Installation
+The size target is one quarter of the baseline package size or less. The maximum permitted decrease in HitRate@20 is 0.5 percentage points.
 
-1. Open a terminal in the project directory.
-2. Use Python 3.13 to make a virtual environment.
+## Study design and algorithm
 
-   ```sh
-   python3.13 -m venv .venv
-   ```
+The study will compare three models. All three models will use the same catalog and the same listening histories.
 
-3. Activate the virtual environment.
+1. The baseline model uses a separate vector with 32 components for each track.
+2. The second model uses a code from the audio vector of each track.
+3. The third model uses the same codes after one random change in their assignment to tracks.
 
-   ```sh
-   source .venv/bin/activate
-   ```
+The algorithm calculates 128 cluster centers from the normalized audio vectors. For each vector, it finds the nearest center. It records the index of that center as one byte. It subtracts the center from the vector. The difference becomes the input for the next level. The four levels give each track a four-byte code.
 
-4. Install the software packages.
+## Work to date
 
-   ```sh
-   python -m pip install -r requirements.txt
-   ```
+The software selects up to 1,000 users from the Yambda training period. This period is 120 days. A play counts if the listener completed at least half the track. The software selects up to 30,000 tracks with valid audio vectors by their frequency in this period.
 
-5. Do the tests with the small test dataset.
+The validation period and the test period are 14 days each. A gap of 30 minutes separates adjacent periods. Tests with synthetic data covered the time periods and the track codes.
 
-   ```sh
-   python -m unittest discover -s tests -v
-   ```
+## Results
 
-## Data preparation
+The study has no model comparison results yet. The study will measure the size of each inference package. It will also measure how often the next track is in the first 20 recommendations. Each user will have the same weight in this measurement.
 
-The two input files require 14.18 GB of disk space. The software also needs space for temporary files and output files.
+## Conclusion
 
-1. Download the input files.
-
-   ```sh
-   python -m recommendo.download
-   ```
-
-   The software checks the size and the SHA-256 digest of each file.
-
-2. If the directory `artifacts/prepared` exists, move it to a different location.
-3. Prepare the catalog and the three data files.
-
-   ```sh
-   python -m recommendo.prepare
-   ```
-
-   The software selects tracks from the training period. It uses the same catalog for the validation period and the test period.
-
-4. Make the track codes.
-
-   ```sh
-   python -m recommendo.quantize
-   ```
-
-## Output files
-
-The directory `artifacts/prepared` contains the training, validation, and test files. The file `manifest.json` in this directory gives the time limits and the number of events.
-
-The file `artifacts/semantic_ids.npz` contains three arrays.
-
-| Array | Contents |
-| --- | --- |
-| `item_ids` | The original track identifiers |
-| `codes` | Four bytes for each track |
-| `centers` | The cluster centers for the four levels |
-
-Use the same row number in `item_ids` and `codes` to find a track and its code.
+The model comparisons are necessary to determine if the audio codes meet both targets.
