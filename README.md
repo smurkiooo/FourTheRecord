@@ -1,8 +1,8 @@
-# Recommendo
+# Recommendo (This study is in progress and not finished)
 
 [Русская версия](ReadmeRUSSIAN.md) · [Simplified Technical English](ASD-STE100-Readme.md)
 
-This study is in progress. The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
+The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
 
 ## Motivation and goals
 
