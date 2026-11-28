@@ -1,4 +1,4 @@
-# Recommendo
+# FourTheRecord (in progress)
 
 This study is in progress. Future versions of this repository will include the model comparisons.
 
@@ -28,11 +28,11 @@ $$
 
 [Mei et al., *Semantic IDs for Music Recommendation*, §2.1](https://arxiv.org/html/2507.18800v1#S2.SS1)
 
-Recommendo uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
+FourTheRecord uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
 
 ### Residual quantization
 
-Rajput et al. apply residual quantization to the output of a learned encoder. Recommendo starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
+Rajput et al. apply residual quantization to the output of a learned encoder. FourTheRecord starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
 
 ```math
 \begin{aligned}
@@ -44,11 +44,11 @@ r_{i,m} &= r_{i,m-1}-q_{m,c_{i,m}}.
 
 [Rajput et al., *Recommender Systems with Generative Retrieval*, §3.1, Fig. 3](https://arxiv.org/pdf/2305.05065v3#page=4)
 
-Subtracting the selected center leaves the part of the vector that the next level must approximate. Recommendo fits the centers with mini-batch k-means at each level.
+Subtracting the selected center leaves the part of the vector that the next level must approximate. FourTheRecord fits the centers with mini-batch k-means at each level.
 
 ### Shared vectors and track scores
 
-Li et al. describe how to combine a separate token embedding from each level. Recommendo plans to use their sum with a scale factor of $1/\sqrt{M}$. The planned score follows from the linearity of the dot product.
+Li et al. describe how to combine a separate token embedding from each level. FourTheRecord plans to use their sum with a scale factor of $1/\sqrt{M}$. The planned score follows from the linearity of the dot product.
 
 $$
 v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}E_m[c_{i,m}],\qquad h^\top v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}h^\top E_m[c_{i,m}]

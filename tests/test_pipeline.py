@@ -8,9 +8,9 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from recommendo import download
-from recommendo.prepare import prepare, windows
-from recommendo.quantize import quantize
+from fourtherecord import download
+from fourtherecord.prepare import prepare, windows
+from fourtherecord.quantize import quantize
 
 
 class PipelineTests(unittest.TestCase):
