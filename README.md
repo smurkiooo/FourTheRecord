@@ -32,9 +32,13 @@ Recommendo uses four levels and 128 choices per level. This gives 268,435,456 po
 
 Rajput et al. apply residual quantization to the output of a learned encoder. Recommendo starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
 
-$$
-r_{i,0}&=x_i,\\ c_{i,m}&=\underset{0\le j<K}{\arg\min}\;\lVert r_{i,m-1}-q_{m,j}\rVert_2^2,\\ r_{i,m}&=r_{i,m-1}-q_{m,c_{i,m}}.
-$$
+```math
+\begin{aligned}
+r_{i,0} &= x_i, \\
+c_{i,m} &= \underset{j\in\{0,\ldots,K-1\}}{\arg\min}\;\lVert r_{i,m-1}-q_{m,j}\rVert_2^2, \\
+r_{i,m} &= r_{i,m-1}-q_{m,c_{i,m}}.
+\end{aligned}
+```
 
 [Rajput et al., *Recommender Systems with Generative Retrieval*, §3.1, Fig. 3](https://arxiv.org/pdf/2305.05065v3#page=4)
 

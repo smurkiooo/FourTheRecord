@@ -34,9 +34,13 @@ $$
 
 Раджпут и соавторы применяют остаточное квантование к выходу обучаемого энкодера. В Recommendo исходной точкой служит нормированный аудиовектор $x_i$. На уровне $m$ алгоритм сравнивает текущий остаток с каждым центром кластера $q_{m,j}$. Индекс ближайшего центра становится следующим элементом кода.
 
-$$
-\begin{aligned} r_{i,0}&=x_i,\\ c_{i,m}&=\underset{0\le j<K}{\arg\min}\;\lVert r_{i,m-1}-q_{m,j}\rVert_2^2,\\ r_{i,m}&=r_{i,m-1}-q_{m,c_{i,m}}.\end{aligned}
-$$
+```math
+\begin{aligned}
+r_{i,0} &= x_i, \\
+c_{i,m} &= \underset{j\in\{0,\ldots,K-1\}}{\arg\min}\;\lVert r_{i,m-1}-q_{m,j}\rVert_2^2, \\
+r_{i,m} &= r_{i,m-1}-q_{m,c_{i,m}}.
+\end{aligned}
+```
 
 [Rajput et al., *Recommender Systems with Generative Retrieval*, §3.1, Fig. 3](https://arxiv.org/pdf/2305.05065v3#page=4)
 
