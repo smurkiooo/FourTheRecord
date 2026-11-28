@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+artifacts/
+.DS_Store
+SEMANTIC_ID_DESIGN.md
