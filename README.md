@@ -1,7 +1,8 @@
-# FourTheRecord (in progress) — a play on “for the record,” with four bytes per track
+# FourTheRecord (in progress) 
 
 [Русская версия](ReadmeRUSSIAN.md) · [Simplified Technical English](ASD-STE100-Readme.md)
 
+p.s the name is a play on “for the record,” with four bytes per track in case somebody didn't catch that ;).
 The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
 
 ## Motivation and goals
