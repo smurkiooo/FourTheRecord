@@ -1,5 +1,3 @@
-"""Fetch the two Yambda inputs and verify their published LFS digests."""
-
 import hashlib
 from pathlib import Path
 
