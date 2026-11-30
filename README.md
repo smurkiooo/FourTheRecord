@@ -63,6 +63,22 @@ The data preparation code selects up to 1,000 Yambda users who listened during t
 
 The split and code assignment have passed tests on synthetic listening histories. Model training and full-catalog ranking are pending.
 
+## Listening histories
+
+The 1,000-user cohort produced 1,201,980 qualifying training plays across 131,664 tracks. The most-played 10% of tracks account for 63.8% of those plays. The curve shows how quickly a catalog ranked by training frequency accumulates listening volume.
+
+![Cumulative share of training plays by share of tracks, ranked from most to least played](docs/figures/track-concentration.png)
+
+A shortlist of the 30,000 most-played training tracks covers 70.4% of validation plays and 64.0% of test plays. Tracks with no plays in this cohort during training account for 10.6% and 16.3% of plays in those periods, respectively. These percentages count listening events before audio-vector filtering.
+
+![Share of qualifying validation and test plays covered by the training shortlist](docs/figures/shortlist-coverage.png)
+
+To reproduce the figures, place the pinned Yambda `flat/50m/listens.parquet` under `data/raw/` and run the notebook with the project requirements, pandas, Matplotlib and a Python Jupyter kernel. [Listening history analysis](notebooks/listening-histories.ipynb)
+
+## Next step
+
+Build the shared catalog with the real audio vectors and measure what fraction of plays and listeners it retains in each split. The frequency shortlist already misses 36.0% of test plays, so report catalog coverage alongside HitRate@20. Use that fixed catalog for the first 32-dimensional track-ID baseline and the subsequent audio-code comparison.
+
 ## Results
 
 Recommendation quality and inference package size have yet to be measured. HitRate@20 will measure how often the next observed track appears among the first 20 recommendations, averaged equally across users.
