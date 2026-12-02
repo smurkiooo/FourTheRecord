@@ -5,7 +5,6 @@ import json
 import sqlite3
 import struct
 from array import array
-from collections import Counter
 from itertools import groupby
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -110,7 +109,7 @@ def catalog(audio_path, counts, limit, temp):
     return np.asarray(ids, dtype=np.uint32), audio
 
 
-def prepare(raw=RAW, output=OUTPUT, user_limit=1000, track_limit=30000, batch_size=32768):
+def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_size=32768):
     if output.exists():
         raise FileExistsError(f"Move {output} before preparing another dataset")
     source = pq.ParquetFile(raw / LISTENS)
@@ -126,7 +125,8 @@ def prepare(raw=RAW, output=OUTPUT, user_limit=1000, track_limit=30000, batch_si
     def interval(start, stop):
         return events.filter(pc.and_(pc.greater_equal(ts, start), pc.less(ts, stop)))
 
-    counts = Counter(interval(*splits["train"])["item_id"].to_numpy().tolist())
+    frequencies = pc.value_counts(interval(*splits["train"])["item_id"])
+    counts = dict(zip(frequencies.field("values").to_pylist(), frequencies.field("counts").to_pylist()))
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as work:
         temp = Path(work)

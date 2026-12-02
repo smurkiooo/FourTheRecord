@@ -60,13 +60,17 @@ The table $E_m$ contains vectors learned from listening histories. The vector $h
 
 ## Work to date
 
-The software selects up to 1,000 users from the Yambda training period. This period is 120 days. A play counts if the listener completed at least half the track. The software selects up to 30,000 tracks with valid audio vectors by their frequency in this period.
+The software selects all Yambda-50M users active during the training period. This period is 120 days. A play counts if the listener completed at least half the track. The software selects up to 30,000 tracks with valid audio vectors by their frequency in this period.
 
 The validation period and the test period are 14 days each. A gap of 30 minutes separates adjacent periods. Tests with synthetic data covered the time periods and the track codes.
 
+The training window contains 8,794 listeners. The top 10% of tracks account for 80.1% of the 10,612,435 qualifying training plays. Before the audio check, the top 30,000 training tracks cover 68.9% of validation plays and 65.0% of test plays.
+
+The final catalog retains 7,806,134 training plays, 1,021,646 validation plays and 982,778 test plays. Together they account for 21.11% of the 46,467,212 listening events in Yambda-50M.
+
 ## Audio tokenizer
 
-The RQ-VAE ran on a CPU. It assigned 28,522 distinct four-byte codes to 30,000 tracks. A total of 2,505 tracks share a full code with another track. The four levels used 128, 125, 126 and 127 tokens. The mean squared reconstruction error was 0.001623 on the 3,000 tracks used to select the model weights. The test catalog retained 62.73% of plays and 96.06% of active listeners.
+The RQ-VAE ran on a CPU. It assigned 28,659 distinct four-byte codes to 30,000 tracks. A total of 2,273 tracks share a full code with another track. The four levels used 128, 126, 123 and 127 tokens. The mean squared reconstruction error was 0.001592 on the 3,000 tracks used to select the model weights. The test catalog retained 63.96% of plays and 96.79% of active listeners.
 
 ![Token use at each level](docs/figures/rqvae-token-use.png)
 

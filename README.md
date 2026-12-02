@@ -56,7 +56,7 @@ python -m pip install -r requirements-rqvae.txt
 python -m fourtherecord.rqvae
 ```
 
-The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. The catalog produced 28,522 distinct tuples for 30,000 tracks. A total of 2,505 tracks share their tuple with at least one other track. Active entries by level were 128, 125, 126 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001623. Recommendation quality still requires a ranking experiment.
+The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. The catalog produced 28,659 distinct tuples for 30,000 tracks. A total of 2,273 tracks share their tuple with at least one other track. Active entries by level were 128, 126, 123 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001592. Recommendation quality still requires a ranking experiment.
 
 ![Number of tracks assigned to each token, sorted within each codebook](docs/figures/rqvae-token-use.png)
 
@@ -76,17 +76,17 @@ The table $E_m$ contains vectors learned from listening histories. The vector $h
 
 ## Work to date
 
-The data preparation code selects up to 1,000 Yambda users who listened during the 120-day training period. It counts a play when the listener completed at least half the track. The catalog contains up to 30,000 tracks with valid audio vectors, selected by training frequency. Validation and test each cover the next 14 days after a 30-minute gap.
+The data preparation code selects all Yambda-50M users who listened during the 120-day training period. It counts a play when the listener completed at least half the track. The catalog contains up to 30,000 tracks with valid audio vectors, selected by training frequency. Validation and test each cover the next 14 days after a 30-minute gap.
 
 The split and code assignment have passed tests on synthetic listening histories. Model training and full-catalog ranking are pending.
 
-## Listening histories
+## Listening histories in Yambda-50M
 
-The 1,000-user cohort produced 1,201,980 qualifying training plays across 131,664 tracks. The most-played 10% of tracks account for 63.8% of those plays. The curve shows how quickly a catalog ranked by training frequency accumulates listening volume.
+The 8,794-user cohort produced 10,612,435 qualifying training plays across 411,527 tracks. The most-played 10% of tracks account for 80.1% of those plays. The curve shows how quickly a catalog ranked by training frequency accumulates listening volume.
 
 ![Cumulative share of training plays by share of tracks, ranked from most to least played](docs/figures/track-concentration.png)
 
-A shortlist of the 30,000 most-played training tracks covers 70.4% of validation plays and 64.0% of test plays. Tracks with no plays in this cohort during training account for 10.6% and 16.3% of plays in those periods, respectively. These percentages count listening events before audio-vector filtering.
+A shortlist of the 30,000 most-played training tracks covers 68.9% of validation plays and 65.0% of test plays. Tracks with no plays in this cohort during training account for 5.3% and 9.0% of plays in those periods, respectively. These percentages count listening events before audio-vector filtering.
 
 ![Share of qualifying validation and test plays covered by the training shortlist](docs/figures/shortlist-coverage.png)
 
@@ -94,15 +94,17 @@ To reproduce the figures, place the pinned Yambda `flat/50m/listens.parquet` und
 
 ## Shared catalog coverage
 
-The prepared catalog contains 30,000 training tracks with verified, normalized audio vectors. Listener coverage counts active listeners who retain at least one qualifying play in the period.
+The expanded cohort includes all 8,794 listeners active in the training window. The prepared catalog contains 30,000 training tracks with verified, normalized audio vectors. Listener coverage counts active listeners who retain at least one qualifying play in the period.
 
 | Period | Retained / qualifying plays | Retained / active listeners |
 | --- | ---: | ---: |
-| Train | 950,705 / 1,201,980 (79.09%) | 973 / 981 (99.18%) |
-| Validation | 118,166 / 170,746 (69.21%) | 845 / 865 (97.69%) |
-| Test | 104,003 / 165,782 (62.73%) | 902 / 939 (96.06%) |
+| Train | 7,806,134 / 10,612,435 (73.56%) | 8,598 / 8,682 (99.03%) |
+| Validation | 1,021,646 / 1,506,102 (67.83%) | 7,512 / 7,672 (97.91%) |
+| Test | 982,778 / 1,536,609 (63.96%) | 8,108 / 8,377 (96.79%) |
 
 ![Share of qualifying plays and active listeners retained by the audio catalog](docs/figures/audio-catalog-coverage.png)
+
+Across the three splits, the catalog retains 9,810,558 of the 46,467,212 listening events in Yambda-50M (21.11%).
 
 ## Next step
 
