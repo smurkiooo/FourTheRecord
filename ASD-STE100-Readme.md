@@ -64,6 +64,14 @@ The software selects up to 1,000 users from the Yambda training period. This per
 
 The validation period and the test period are 14 days each. A gap of 30 minutes separates adjacent periods. Tests with synthetic data covered the time periods and the track codes.
 
+## Audio tokenizer
+
+The RQ-VAE ran on a CPU. It assigned 28,522 distinct four-byte codes to 30,000 tracks. A total of 2,505 tracks share a full code with another track. The four levels used 128, 125, 126 and 127 tokens. The mean squared reconstruction error was 0.001623 on the 3,000 tracks used to select the model weights. The test catalog retained 62.73% of plays and 96.06% of active listeners.
+
+![Token use at each level](docs/figures/rqvae-token-use.png)
+
+![Play and listener coverage by period](docs/figures/audio-catalog-coverage.png)
+
 ## Results
 
 The study has no model comparison results yet. The study will measure the size of each inference package. It will also measure how often the next track is in the first 20 recommendations. Each user will have the same weight in this measurement.

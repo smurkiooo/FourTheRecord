@@ -31,7 +31,7 @@ FourTheRecord uses four levels and 128 choices per level. This gives 268,435,456
 
 ### Residual quantization
 
-Rajput et al. apply residual quantization to the output of a learned encoder. FourTheRecord starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
+Rajput et al. apply residual quantization to the output of a learned encoder. The residual k-means baseline starts with the normalized audio vector $x_i$. At level $m$, the algorithm compares the current residual with each cluster center $q_{m,j}$. The nearest center supplies the next index.
 
 ```math
 \begin{aligned}
@@ -44,6 +44,23 @@ r_{i,m} &= r_{i,m-1}-q_{m,c_{i,m}}.
 [Rajput et al., *Recommender Systems with Generative Retrieval*, §3.1, Fig. 3](https://arxiv.org/pdf/2305.05065v3#page=4)
 
 Subtracting the selected center leaves the part of the vector that the next level must approximate. FourTheRecord fits the centers with mini-batch k-means at each level.
+
+### Learned audio tokenizer
+
+The RQ-VAE uses the TIGER encoder, residual quantizer and decoder approach on the prepared audio vectors. Shared content codes have also been evaluated in music recommendation. [TIGER](https://arxiv.org/abs/2305.05065) · [Semantic IDs for Music Recommendation](https://arxiv.org/abs/2507.18800)
+
+The CPU configuration uses a 128-unit hidden layer, a 32-dimensional latent vector and four independent 128-entry codebooks. Three autoencoder warm-up epochs precede residual k-means initialization on up to 8,192 training tracks. Twelve epochs jointly optimize reconstruction, codebook and commitment losses with straight-through gradients. A seeded track split reserves 3,000 tracks for reconstruction-based checkpoint selection. Listening events are only used upstream to select the catalog.
+
+```sh
+python -m pip install -r requirements-rqvae.txt
+python -m fourtherecord.rqvae
+```
+
+The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. The catalog produced 28,522 distinct tuples for 30,000 tracks. A total of 2,505 tracks share their tuple with at least one other track. Active entries by level were 128, 125, 126 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001623. Recommendation quality still requires a ranking experiment.
+
+![Number of tracks assigned to each token, sorted within each codebook](docs/figures/rqvae-token-use.png)
+
+With Matplotlib installed, run `python scripts/plot_rqvae.py` after preparation and tokenizer training to reproduce the tokenizer and catalog figures.
 
 ### Shared vectors and track scores
 
@@ -75,9 +92,21 @@ A shortlist of the 30,000 most-played training tracks covers 70.4% of validation
 
 To reproduce the figures, place the pinned Yambda `flat/50m/listens.parquet` under `data/raw/` and run the notebook with the project requirements, pandas, Matplotlib and a Python Jupyter kernel. [Listening history analysis](notebooks/listening-histories.ipynb)
 
+## Shared catalog coverage
+
+The prepared catalog contains 30,000 training tracks with verified, normalized audio vectors. Listener coverage counts active listeners who retain at least one qualifying play in the period.
+
+| Period | Retained / qualifying plays | Retained / active listeners |
+| --- | ---: | ---: |
+| Train | 950,705 / 1,201,980 (79.09%) | 973 / 981 (99.18%) |
+| Validation | 118,166 / 170,746 (69.21%) | 845 / 865 (97.69%) |
+| Test | 104,003 / 165,782 (62.73%) | 902 / 939 (96.06%) |
+
+![Share of qualifying plays and active listeners retained by the audio catalog](docs/figures/audio-catalog-coverage.png)
+
 ## Next step
 
-Build the shared catalog with the real audio vectors and measure what fraction of plays and listeners it retains in each split. The frequency shortlist already misses 36.0% of test plays, so report catalog coverage alongside HitRate@20. Use that fixed catalog for the first 32-dimensional track-ID baseline and the subsequent audio-code comparison.
+Train the 32-dimensional track-ID baseline on the fixed catalog. Rank all 30,000 tracks and report user-averaged HitRate@20 alongside catalog coverage and inference package size.
 
 ## Results
 

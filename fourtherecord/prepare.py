@@ -140,7 +140,11 @@ def prepare(raw=RAW, output=OUTPUT, user_limit=1000, track_limit=30000, batch_si
             rows = interval(*bounds)
             selected = rows.filter(pc.is_in(rows["item_id"], value_set=pa.array(ids)))
             pq.write_table(selected, stage / f"{name}.parquet")
-            sizes[name] = {"positive_events": len(rows), "catalog_events": len(selected)}
+            sizes[name] = {
+                "positive_events": len(rows), "catalog_events": len(selected),
+                "positive_listeners": pc.count_distinct(rows["uid"]).as_py(),
+                "catalog_listeners": pc.count_distinct(selected["uid"]).as_py(),
+            }
         manifest = {"revision": REVISION, "windows": splits, "users": len(users),
                     "tracks": len(ids), "events": sizes}
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
