@@ -60,6 +60,16 @@ The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weigh
 
 ![Number of tracks assigned to each token, sorted within each codebook](docs/figures/rqvae-token-use.png)
 
+### Semantic ID distribution
+
+![Distinct prefixes after each byte: 128, 8,184, 24,778 and 28,659](docs/figures/semantic-id-prefixes.png)
+
+The first three bytes distinguish 24,778 groups of tracks. The fourth byte separates these into 28,659 groups across the 30,000-track catalog.
+
+![Number of full IDs for each observed group size, from one to 27 tracks per ID](docs/figures/semantic-id-multiplicity.png)
+
+Each point counts full IDs shared by a given number of tracks. Of the 28,659 IDs, 27,727 belong to a single track. The remaining 932 are shared by 2,273 tracks (7.58% of the catalog). The largest group contains 27 tracks.
+
 With Matplotlib installed, run `python scripts/plot_rqvae.py` after preparation and tokenizer training to reproduce the tokenizer and catalog figures.
 
 ### Shared vectors and track scores
