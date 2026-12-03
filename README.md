@@ -175,3 +175,14 @@ To retrieve 20 original track IDs from an exported package, run `python3 -m four
 ### Dense32 baseline
 
 With seed 17, validation HitRate@20 peaked at **13.376%** in epoch five. The selected checkpoint achieved **12.519%** on 136,817 test targets from 8,089 listeners. The loadable serving package occupied **3,988,029 bytes**. At the project's thresholds, a semantic model needs a package of at most 997,007 bytes and a loss of at most 0.5 percentage points against Dense32. [Epoch log and measured results](docs/results/dense32.json)
+
+### Resolved semantic IDs
+
+| Representation | Validation HitRate@20 | Test HitRate@20 | Package bytes |
+| --- | ---: | ---: | ---: |
+| Dense32 | 13.376% | 12.519% | 3,988,029 |
+| RQ-VAE | 7.277% | 7.059% | 333,815 |
+| Residual k-means | 7.034% | 6.800% | 333,815 |
+| SimHash | 5.991% | 5.691% | 333,815 |
+
+Each resolved-code model achieved 11.95× compression. RQ-VAE had the highest test HitRate@20 among them, 5.459 percentage points below Dense32 in this single-seed run. The project allows a loss of 0.5 points.

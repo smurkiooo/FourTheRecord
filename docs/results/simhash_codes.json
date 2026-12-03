@@ -1,0 +1,47 @@
+{
+  "seed": 17,
+  "tokenizer": "artifacts/simhash.npz",
+  "code_key": "codes",
+  "shuffled": false,
+  "catalog": 30000,
+  "training_targets": 936572,
+  "validation_targets": 131879,
+  "queries": "artifacts/queries.npz",
+  "best_epoch": 5,
+  "validation_hr20": 0.05991190359540139,
+  "package_bytes": 333815,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 4.479238186339238,
+      "validation_hr20": 0.040031304394882214,
+      "seconds": 119.16890037499252
+    },
+    {
+      "epoch": 2,
+      "loss": 4.256452912003697,
+      "validation_hr20": 0.051138888857152225,
+      "seconds": 120.2683546670014
+    },
+    {
+      "epoch": 3,
+      "loss": 4.2088779176316535,
+      "validation_hr20": 0.05659693451480556,
+      "seconds": 125.31866329199693
+    },
+    {
+      "epoch": 4,
+      "loss": 4.18799183223204,
+      "validation_hr20": 0.058667729246717676,
+      "seconds": 127.37405462500465
+    },
+    {
+      "epoch": 5,
+      "loss": 4.176669776843662,
+      "validation_hr20": 0.05991190359540139,
+      "seconds": 119.2181899999996
+    }
+  ],
+  "test_hr20": 0.056905018346113674,
+  "test_targets": 136817
+}
