@@ -171,3 +171,7 @@ python3 scripts/report_rankers.py --split test
 The comparison trains each tokenizer with resolved codes, raw codes and a fixed permutation of the resolved rows. Training uses seed 17 and the permutation uses seed 103. Each run exports a serving package (`model.pt`), its measured file size, an epoch log and per-listener hit counts. Package size includes the GRU, the embedding weights, catalog identifiers and any code lookup used during ranking. The report computes paired 95% bootstrap intervals over listeners for this training seed.
 
 To retrieve 20 original track IDs from an exported package, run `python3 -m fourtherecord.recommend artifacts/ranking/dense32/model.pt ITEM_ID [ITEM_ID ...]` with the listener’s history in chronological order.
+
+### Dense32 baseline
+
+With seed 17, validation HitRate@20 peaked at **13.376%** in epoch five. The selected checkpoint achieved **12.519%** on 136,817 test targets from 8,089 listeners. The loadable serving package occupied **3,988,029 bytes**. At the project's thresholds, a semantic model needs a package of at most 997,007 bytes and a loss of at most 0.5 percentage points against Dense32. [Epoch log and measured results](docs/results/dense32.json)
