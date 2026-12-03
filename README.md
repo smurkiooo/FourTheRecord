@@ -169,3 +169,5 @@ python3 scripts/report_rankers.py --split test
 ```
 
 The comparison trains each tokenizer with resolved codes, raw codes and a fixed permutation of the resolved rows. Training uses seed 17 and the permutation uses seed 103. Each run exports a serving package (`model.pt`), its measured file size, an epoch log and per-listener hit counts. Package size includes the GRU, the embedding weights, catalog identifiers and any code lookup used during ranking. The report computes paired 95% bootstrap intervals over listeners for this training seed.
+
+To retrieve 20 original track IDs from an exported package, run `python3 -m fourtherecord.recommend artifacts/ranking/dense32/model.pt ITEM_ID [ITEM_ID ...]` with the listener’s history in chronological order.

@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from fourtherecord.recommend import load_package, recommend
 from fourtherecord.ranking import Ranker, evaluate, hit_at_20, load_codes, run
 
 
@@ -55,10 +56,13 @@ class RankingTests(unittest.TestCase):
                 out = root / name
                 run(Namespace(queries=queries, output=out, seed=17, threads=1, tokenizer=tokenizer,
                               shuffle=False, code_key="codes", epochs=1, test=True))
-                package = torch.load(out / "model.pt", weights_only=True)
-                np.testing.assert_array_equal(package["catalog"].numpy(), catalog)
-                restored = Ranker(32, package["model"].get("codes"))
-                restored.load_state_dict(package["model"])
+                restored, ids = load_package(out / "model.pt")
+                np.testing.assert_array_equal(ids, catalog)
+                ranks = recommend(restored, ids, [999, 15, 16, 999])
+                self.assertEqual(len(np.unique(ranks)), 20)
+                np.testing.assert_array_equal(ranks, recommend(restored, ids, [15, 16]))
+                with self.assertRaisesRegex(ValueError, "no tracks"):
+                    recommend(restored, ids, [999])
                 with np.load(queries) as data:
                     _, rows = evaluate(restored, dict(data), data["test"])
                 np.testing.assert_array_equal(rows, np.load(out / "test_users.npy"))
