@@ -15,17 +15,18 @@ from .queries import QUERIES, windows
 
 
 class Ranker(nn.Module):
-    def __init__(self, catalog_size, codes=None):
+    def __init__(self, catalog_size, codes=None, width=32, k=128):
         super().__init__()
-        self.gru = nn.GRU(32, 32, batch_first=True)
+        self.k = k
+        self.gru = nn.GRU(width, width, batch_first=True)
         self.register_buffer("codes", codes)
-        self.embedding = nn.Embedding(catalog_size if codes is None else 4 * 128, 32)
+        self.embedding = nn.Embedding(catalog_size if codes is None else 4 * k, width)
         nn.init.normal_(self.embedding.weight, std=0.05)
 
     def vectors(self, items):
         if self.codes is None:
             return self.embedding(items)
-        indices = self.codes[items].long() + torch.arange(4) * 128
+        indices = self.codes[items].long() + torch.arange(4) * self.k
         return self.embedding(indices).sum(dim=-2) / 2
 
     def forward(self, history, lengths):
@@ -35,7 +36,7 @@ class Ranker(nn.Module):
     def scores(self, states):
         if self.codes is None:
             return states @ self.embedding.weight.T
-        tables = self.embedding.weight.reshape(4, 128, 32)
+        tables = self.embedding.weight.reshape(4, self.k, self.gru.hidden_size)
         scores = None
         for level, table in enumerate(tables):
             lookup = (states @ table.T)[:, self.codes[:, level].long()]
@@ -72,7 +73,7 @@ def evaluate(model, data, targets):
     return float((totals / counts).mean()), np.stack([users, totals, counts], axis=1)
 
 
-def load_codes(path, key, shuffle, catalog):
+def load_codes(path, key, shuffle, catalog, k=128):
     if path is None:
         if shuffle or key != "codes":
             raise ValueError("Code options require a tokenizer artifact")
@@ -80,9 +81,11 @@ def load_codes(path, key, shuffle, catalog):
     with np.load(path) as pack:
         if not np.array_equal(catalog, pack["item_ids"]):
             raise ValueError("Tokenizer and query catalogs differ")
+        if "books" in pack and pack["books"].shape[1] != k:
+            raise ValueError("Requested codebook size differs from the tokenizer")
         codes = pack[key]
-    if codes.dtype != np.uint8 or codes.shape != (len(catalog), 4) or codes.max() >= 128:
-        raise ValueError("Expected four 7-bit token indices per track")
+    if codes.dtype != np.uint8 or codes.shape != (len(catalog), 4) or int(codes.max()) >= k:
+        raise ValueError("Expected four in-range token indices per track")
     if shuffle:
         codes = np.random.default_rng(103).permutation(codes)
     return torch.from_numpy(codes)
@@ -96,8 +99,8 @@ def run(args):
         raise ValueError("Need at least one epoch and two catalog tracks")
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
-    codes = load_codes(args.tokenizer, args.code_key, args.shuffle, catalog)
-    model = Ranker(len(catalog), codes)
+    codes = load_codes(args.tokenizer, args.code_key, args.shuffle, catalog, args.k)
+    model = Ranker(len(catalog), codes, args.width, args.k)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.002, weight_decay=0.0001)
     order = np.random.default_rng(args.seed + 1)
     candidates = np.random.default_rng(args.seed + 2)
@@ -145,7 +148,7 @@ def run(args):
                 break
         package = stage / "model.pt"
         model.load_state_dict(torch.load(package, weights_only=True)["model"])
-        summary = dict(seed=args.seed, tokenizer=str(args.tokenizer) if args.tokenizer else None,
+        summary = dict(seed=args.seed, width=args.width, k=args.k if codes is not None else None, tokenizer=str(args.tokenizer) if args.tokenizer else None,
                        code_key=args.code_key, shuffled=args.shuffle, catalog=len(catalog),
                        training_targets=len(train), validation_targets=len(validation),
                        queries=str(args.queries), best_epoch=best_epoch, validation_hr20=best,
@@ -163,6 +166,8 @@ if __name__ == "__main__":
     parser.add_argument("--queries", type=Path, default=QUERIES)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--width", type=int, choices=(8, 32), default=32)
+    parser.add_argument("--k", type=int, choices=(64, 128, 256), default=128)
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--tokenizer", type=Path)

@@ -13,7 +13,8 @@ def load_package(path):
     package = torch.load(path, map_location="cpu", weights_only=True)
     catalog = package["catalog"].numpy()
     weights = package["model"]
-    model = Ranker(len(catalog), weights.get("codes"))
+    rows, width = weights["embedding.weight"].shape
+    model = Ranker(len(catalog), weights.get("codes"), width, rows // 4 if "codes" in weights else 128)
     model.load_state_dict(weights)
     return model.eval(), catalog
 

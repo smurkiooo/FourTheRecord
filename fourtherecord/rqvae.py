@@ -41,7 +41,7 @@ class RQVAE(nn.Module):
         return self.decoder(straight_through), torch.stack(indices, dim=1), penalty
 
 
-def train(prepared, output, epochs):
+def train(prepared, output, epochs, k=128):
     torch.manual_seed(107)
     ids = np.load(prepared / "item_ids.npy")
     audio = torch.from_numpy(np.load(prepared / "audio.npy")).float()
@@ -49,15 +49,15 @@ def train(prepared, output, epochs):
         raise ValueError("Expected finite aligned audio vectors and at least one epoch")
     order = torch.randperm(len(audio))
     valid, training = order.tensor_split([max(1, len(ids) // 10)])
-    if len(training) < 128:
-        raise ValueError("Need at least 128 training tracks after the holdout")
-    model = RQVAE(audio.shape[1])
+    if len(training) < k:
+        raise ValueError(f"Need at least {k} training tracks after the holdout")
+    model = RQVAE(audio.shape[1], k=k)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     for epoch in range(epochs + 3):
         if epoch == 3:
             with torch.no_grad(), threadpool_limits(limits=1):
                 encoded = model.encoder(audio[training[:8192]]).numpy()
-                _, centers = fit_codes(encoded)
+                _, centers = fit_codes(encoded, k=k)
                 model.books.copy_(torch.from_numpy(centers))
             best_loss = float("inf")
         for batch in training[torch.randperm(len(training))].split(512):
@@ -90,6 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("--prepared", type=Path, default=OUTPUT)
     parser.add_argument("--output", type=Path, default=Path("artifacts/rqvae.npz"))
     parser.add_argument("--epochs", type=int, default=12)
+    parser.add_argument("--k", type=int, choices=(64, 128, 256), default=128)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    train(args.prepared, args.output, args.epochs)
+    train(args.prepared, args.output, args.epochs, args.k)

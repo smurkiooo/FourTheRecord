@@ -25,6 +25,13 @@ class RankingTests(unittest.TestCase):
         expected = (scores.argsort(descending=True, stable=True)[:, :20] == targets[:, None]).any(1)
         torch.testing.assert_close(actual, expected)
 
+    def test_codebook_sizes_and_highest_token(self):
+        for k in (64, 128, 256):
+            codes = torch.tensor([[k - 1, 0, 1, 2], [0, k - 1, 2, 1]], dtype=torch.uint8)
+            model = Ranker(2, codes, k=k)
+            h = torch.randn(3, 32)
+            torch.testing.assert_close(model.scores(h), h @ model.vectors(torch.arange(2)).T)
+
     def test_user_weighting(self):
         class FixedScores:
             def __call__(self, h, lengths):
@@ -55,7 +62,7 @@ class RankingTests(unittest.TestCase):
             for name, tokenizer in [("dense", None), ("semantic", pack)]:
                 out = root / name
                 run(Namespace(queries=queries, output=out, seed=17, threads=1, tokenizer=tokenizer,
-                              shuffle=False, code_key="codes", epochs=1, test=True))
+                              width=8, k=128, shuffle=False, code_key="codes", epochs=1, test=True))
                 restored, ids = load_package(out / "model.pt")
                 np.testing.assert_array_equal(ids, catalog)
                 ranks = recommend(restored, ids, [999, 15, 16, 999])
