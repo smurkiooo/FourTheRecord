@@ -146,11 +146,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("select", "train", "test"))
     parser.add_argument("--model", choices=MODELS)
+    parser.add_argument("--selection", type=Path, default=SELECTION)
     args = parser.parse_args()
     if args.stage == "train":
         if args.model is None:
             parser.error("train requires --model")
-        train_final(json.loads(SELECTION.read_text()), args.model)
+        train_final(json.loads(args.selection.read_text()), args.model)
     else:
-        result = select() if args.stage == "select" else final_report(json.loads(SELECTION.read_text()))
+        result = select() if args.stage == "select" else final_report(json.loads(args.selection.read_text()))
         print(json.dumps(result, indent=2))
