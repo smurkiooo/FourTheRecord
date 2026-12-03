@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 figures = root / "docs/figures"
 figures.mkdir(parents=True, exist_ok=True)
 with np.load(root / "artifacts/rqvae.npz") as pack:
-    codes = pack["codes"]
+    codes = pack["raw_codes"] if "raw_codes" in pack else pack["codes"]
 
 fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")
 for level, column in enumerate(codes.T, start=1):

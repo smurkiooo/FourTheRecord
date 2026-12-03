@@ -1,11 +1,11 @@
 """Assign four residual k-means tokens to each track in catalog order."""
 
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 from sklearn.cluster import MiniBatchKMeans
 
+from .collisions import export_catalog
 from .prepare import OUTPUT
 
 
@@ -34,16 +34,7 @@ def quantize(prepared=OUTPUT, output=Path("artifacts/semantic_ids.npz"), k=128):
     if len(ids) != len(audio):
         raise ValueError("Catalog and audio row counts differ")
     codes, centers = fit_codes(audio, k)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
-        path = Path(tmp.name)
-    try:
-        with path.open("wb") as stream:
-            np.savez(stream, item_ids=ids, codes=codes, centers=centers)
-        path.replace(output)
-    finally:
-        path.unlink(missing_ok=True)
-    print(f"Wrote {len(ids)} four-byte codes to {output}")
+    export_catalog(output, ids, codes, k, distance_centers=centers, centers=centers)
 
 
 if __name__ == "__main__":

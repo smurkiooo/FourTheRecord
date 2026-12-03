@@ -74,7 +74,7 @@ class PipelineTests(unittest.TestCase):
                 residual = before.copy()
                 for level, centers in enumerate(pack["centers"]):
                     distances = np.linalg.norm(residual[:, None, :] - centers, axis=2)
-                    chosen = codes[:, level]
+                    chosen = pack["raw_codes"][:, level]
                     np.testing.assert_allclose(distances[np.arange(3), chosen], distances.min(axis=1))
                     residual -= centers[chosen]
             np.testing.assert_array_equal(np.load(out / "audio.npy"), before)

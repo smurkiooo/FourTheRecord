@@ -6,7 +6,6 @@ p.s the name is a play on “for the record,” with four bytes per track in cas
 The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
 
 
-p.p.s. i plan to try to implement FLASH (Fast LLM-Aligned SimHash for Generative Recommendation) framework for building semantic IDs from this [paper by researchers from Amazon and the university of Illinois Chicago](https://arxiv.org/pdf/2610.07402) and compare it to RQ-VAE. Authors state that FLASH achieves SOTA  performance across multiple datasets without requiring any tokenizer training, while exhibiting stronger generalization in cold-start scenarios
 ## Motivation and goals
 
 A recommender that learns a separate vector for every track needs a larger table each time its catalog grows. FourTheRecord asks whether tracks that sound alike can share some of those parameters. Each track gets a four-byte code derived from its audio. The model can then look up a vector for each part of the code and combine the four vectors.
@@ -58,11 +57,11 @@ python -m pip install -r requirements-rqvae.txt
 python -m fourtherecord.rqvae
 ```
 
-The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. The catalog produced 28,659 distinct tuples for 30,000 tracks. A total of 2,273 tracks share their tuple with at least one other track. Active entries by level were 128, 126, 123 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001592. Recommendation quality still requires a ranking experiment.
+The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. Before collision resolution, the tokenizer produced 28,659 distinct tuples for 30,000 tracks. A total of 2,273 tracks share their tuple with at least one other track. Active entries by level were 128, 126, 123 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001592. Recommendation quality still requires a ranking experiment.
 
 ![Number of tracks assigned to each token, sorted within each codebook](docs/figures/rqvae-token-use.png)
 
-### Semantic ID distribution
+### Raw RQ-VAE semantic ID distribution
 
 ![Distinct prefixes after each byte: 128, 8,184, 24,778 and 28,659](docs/figures/semantic-id-prefixes.png)
 
@@ -73,6 +72,40 @@ The first three bytes distinguish 24,778 groups of tracks. The fourth byte separ
 Each point counts full IDs shared by a given number of tracks. Of the 28,659 IDs, 27,727 belong to a single track. The remaining 932 are shared by 2,273 tracks (7.58% of the catalog). The largest group contains 27 tracks.
 
 With Matplotlib installed, run `python scripts/plot_rqvae.py` after preparation and tokenizer training to reproduce the tokenizer and catalog figures.
+
+### FLASH SimHash tokenizer
+
+FLASH Stage I builds each token from the signs of independent Gaussian projections of a fixed item embedding. FourTheRecord uses the prepared Yambda audio embeddings in place of the paper's LLM text embeddings. Each of four positions has seven hyperplanes. A strictly positive projection sets a bit, with the first plane supplying the least significant bit. The artifact stores zero-based tokens (0–127) for compatibility with the other tokenizers. The paper numbers them from one. Parallel decoding and semantic alignment belong to the subsequent recommendation stage. [Liu et al., §2.1, Eq. (1)](https://arxiv.org/html/2610.07402v1#S2.SS1)
+
+```sh
+python -m fourtherecord.simhash
+```
+
+The command writes `artifacts/simhash.npz` with catalog-ordered `item_ids`, four-column `uint8` codes, the hyperplanes and the seed (default 101). To obtain raw codes for new tracks, pass their embeddings and the saved hyperplanes to `fourtherecord.simhash.encode`. On the prepared 30,000-track catalog, SimHash initially produced 24,003 distinct tuples. A total of 9,250 tracks shared a tuple with at least one other track.
+
+### Catalog collision resolution
+
+All three tokenizer commands export the model input in `codes` and the original tokenizer output in `raw_codes`, aligned with `item_ids`. Use `codes` for both history lookup and target scoring. For the permutation control, permute the resolved rows once across tracks. Counting both arrays is appropriate for the diagnostic archive; only the resolved lookup is needed for serving a fixed catalog.
+
+The exporter reserves every observed tuple for the track with the lowest item ID in its group. It then processes the remaining tracks in ascending item ID order. At each position it keeps the original token whenever that prefix still has a free completion. Otherwise it chooses the closest token with space below it, breaking distance ties by token index. SimHash uses bit Hamming distance; the residual methods use squared Euclidean distance between centers in the same codebook. For SimHash, position order is a deterministic allocation convention. Occupancy counts let the search skip full prefixes. A catalog larger than the four-token space fails before the artifact is replaced.
+
+| Tokenizer | Raw distinct tuples | Tracks reassigned | Final distinct tuples |
+| --- | ---: | ---: | ---: |
+| RQ-VAE | 28,659 | 1,341 | 30,000 |
+| SimHash (seed 101) | 24,003 | 5,997 | 30,000 |
+| Residual k-means | 27,558 | 2,442 | 30,000 |
+
+Only the fourth token changed in these runs. Each track lookup still occupies four bytes. The assignment is deterministic for the fixed catalog; rebuilding with additional tracks can change a previous assignment. Keep the exported mapping with its ranking model. For older archives without `raw_codes`, the existing `codes` are the original tokenizer output.
+
+![Distinct one- to four-byte prefixes before and after resolution for all three tokenizers](docs/figures/collision-prefixes.png)
+
+The first three prefix counts coincide before and after resolution for every tokenizer on this catalog. At four bytes, all three reach 30,000 distinct IDs.
+
+![Share of tracks in full-ID groups of size one, two, three to four, and five or more, before and after resolution](docs/figures/collision-group-sizes.png)
+
+Each bar counts tracks as a percentage of the catalog. Before resolution, 30.83% of SimHash tracks and 7.58% of RQ-VAE tracks shared a full ID. After resolution, every track is in the single-track group. The raw RQ-VAE multiplicity plot above counts distinct IDs at each group size.
+
+To reproduce both comparisons, run `python scripts/plot_collisions.py` with Matplotlib installed after exporting all three tokenizers on the same prepared catalog.
 
 ### Shared vectors and track scores
 

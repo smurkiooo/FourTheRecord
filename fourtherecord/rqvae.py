@@ -3,7 +3,6 @@
 import argparse
 from copy import deepcopy
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 import torch
@@ -11,6 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 from threadpoolctl import threadpool_limits
 
+from .collisions import export_catalog
 from .prepare import OUTPUT
 from .quantize import fit_codes
 
@@ -80,19 +80,9 @@ def train(prepared, output, epochs):
     model.load_state_dict(best)
     with torch.no_grad():
         codes = torch.cat([model(x)[1] for x in audio.split(512)]).to(torch.uint8).numpy()
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
-        path = Path(tmp.name)
-    try:
-        weights = {name: value.numpy() for name, value in best.items()}
-        with path.open("wb") as stream:
-            np.savez(stream, item_ids=ids, codes=codes, **weights)
-        path.replace(output)
-    finally:
-        path.unlink(missing_ok=True)
+    weights = {name: value.numpy() for name, value in best.items()}
+    export_catalog(output, ids, codes, model.books.shape[1], distance_centers=weights["books"], **weights)
     print(f"Held-out tracks: {len(valid)}, MSE: {best_loss:.6f}")
-    print("Active tokens per level:", [len(np.unique(column)) for column in codes.T])
-    print(f"Distinct tuples: {len(np.unique(codes, axis=0))} / {len(ids)}")
 
 
 if __name__ == "__main__":
