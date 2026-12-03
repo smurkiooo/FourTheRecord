@@ -32,7 +32,9 @@ def report(root, split):
     print(f"| Variant | {split.title()} HR@20 | Δ vs Dense32 (pp, 95% CI) | Package bytes | Compression |")
     print("| --- | ---: | ---: | ---: | ---: |")
     print(f"| Dense32 | {baseline.mean():.4%} | — | {dense['package_bytes']:,} | 1.00× |")
+    contrasts = []
     for tokenizer in ("rqvae", "simhash", "semantic_ids"):
+        resolved = None
         for variant in ("codes", "raw_codes", "shuffled"):
             name = f"{tokenizer}_{variant}"
             result, other, rates, totals = read_run(root / name, split)
@@ -46,6 +48,18 @@ def report(root, split):
             size = result["package_bytes"]
             print(f"| {name} | {rates.mean():.4%} | {diff.mean():+.3f} [{low:+.3f}, {high:+.3f}] "
                   f"| {size:,} | {dense['package_bytes'] / size:.2f}× |")
+
+            if variant == "codes":
+                resolved = rates
+            else:
+                change = 100 * (resolved - rates)
+                low, high = paired_interval(change)
+                contrasts.append((tokenizer, variant, change.mean(), low, high))
+    print()
+    print("| Tokenizer | Resolved versus | Difference (pp) | Paired 95% CI (pp) |")
+    print("| --- | --- | ---: | ---: |")
+    for tokenizer, variant, delta, low, high in contrasts:
+        print(f"| {tokenizer} | {variant} | {delta:+.3f} | [{low:+.3f}, {high:+.3f}] |")
 
 
 if __name__ == "__main__":
