@@ -6,7 +6,7 @@ p.s the name is a play on “for the record,” with four bytes per track in cas
 The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
 
 
-p.p.s. i plan to try to implement FLASH (Fast LLM-Aligned SimHash for Generative Recommendation) framework for building semantic IDs from this paper https://arxiv.org/pdf/2610.07402 and compare it to RQ-VAE. Authors state that FLASH achieves SOTA  performance across multiple datasets without requiring any tokenizer training, while exhibiting stronger generalization in cold-start scenarios
+p.p.s. i plan to try to implement FLASH (Fast LLM-Aligned SimHash for Generative Recommendation) framework for building semantic IDs from this [paper by researchers from Amazon and the university of Illinois Chicago](https://arxiv.org/pdf/2610.07402) and compare it to RQ-VAE. Authors state that FLASH achieves SOTA  performance across multiple datasets without requiring any tokenizer training, while exhibiting stronger generalization in cold-start scenarios
 ## Motivation and goals
 
 A recommender that learns a separate vector for every track needs a larger table each time its catalog grows. FourTheRecord asks whether tracks that sound alike can share some of those parameters. Each track gets a four-byte code derived from its audio. The model can then look up a vector for each part of the code and combine the four vectors.
