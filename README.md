@@ -188,3 +188,11 @@ With seed 17, validation HitRate@20 peaked at **13.376%** in epoch five. The sel
 | SimHash | 5.991% | 5.691% | 333,815 |
 
 Each resolved-code model achieved 11.95× compression. RQ-VAE had the highest test HitRate@20 among them, 5.459 percentage points below Dense32 in this single-seed run. The project allows a loss of 0.5 points.
+
+### Effect of resolving collisions
+
+| Tokenizer | Raw test HitRate@20 | Resolved minus raw (percentage points) | Paired 95% interval |
+| --- | ---: | ---: | ---: |
+| RQ-VAE | 6.887% | +0.172 | [+0.029, +0.311] |
+| Residual k-means | 6.913% | -0.113 | [-0.265, +0.041] |
+| SimHash | 5.704% | -0.013 | [-0.165, +0.142] |
