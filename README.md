@@ -3,7 +3,7 @@
 [Русская версия](ReadmeRUSSIAN.md) · [Simplified Technical English](ASD-STE100-Readme.md)
 
 p.s the name is a play on “for the record,” with four bytes per track in case somebody didn't catch that ;).
-The repository currently contains the code for preparing listening histories and assigning track codes. Model comparisons will follow.
+The repository prepares listening histories, assigns audio-derived track codes and compares next-track ranking models.
 
 
 ## Motivation and goals
@@ -123,7 +123,7 @@ The table $E_m$ contains vectors learned from listening histories. The vector $h
 
 The data preparation code selects all Yambda-50M users who listened during the 120-day training period. It counts a play when the listener completed at least half the track. The catalog contains up to 30,000 tracks with valid audio vectors, selected by training frequency. Validation and test each cover the next 14 days after a 30-minute gap.
 
-The split and code assignment have passed tests on synthetic listening histories. Model training and full-catalog ranking are pending.
+Synthetic tests cover temporal splits, code assignment, full-catalog scoring and checkpoint reloads.
 
 ## Listening histories in Yambda-50M
 
@@ -151,14 +151,21 @@ The expanded cohort includes all 8,794 listeners active in the training window. 
 
 Across the three splits, the catalog retains 9,810,558 of the 46,467,212 listening events in Yambda-50M (21.11%).
 
-## Next step
+## Next-track ranking experiment
 
-Train the 32-dimensional track-ID baseline on the fixed catalog. Rank all 30,000 tracks and report user-averaged HitRate@20 alongside catalog coverage and inference package size.
+All variants use a single-layer 32-dimensional GRU. A query contains up to 32 earlier catalog tracks from the same listener. Validation and test histories grow as events arrive. A deterministic hash selects up to 128 training targets and 20 targets per evaluation period per listener. The fixed catalog yields 936,572 training targets, 131,879 validation targets and 136,817 test targets.
 
-## Results
+Dense32 learns one vector per track. Each semantic variant sums four position-specific token embeddings and divides by two. Input and output weights are tied. Each batch uses the same sampled candidates and example order across variants. Validation macro HitRate@20 selects the checkpoint over up to five epochs. Evaluation ranks all 30,000 tracks, permits repeats, breaks exact score ties by ascending track ID and gives each evaluated listener equal weight.
 
-Recommendation quality and inference package size have yet to be measured. HitRate@20 will measure how often the next observed track appears among the first 20 recommendations, averaged equally across users.
+After data preparation and export of all three tokenizers, run:
 
-## Conclusion
+```sh
+python3 -m pip install -r requirements-rqvae.txt
+python3 -m fourtherecord.queries
+python3 -m fourtherecord.ranking --output artifacts/ranking/dense32 --test
+sh scripts/compare_rankers.sh
+python3 scripts/report_rankers.py --split validation
+python3 scripts/report_rankers.py --split test
+```
 
-Whether the audio codes meet the size and quality targets remains open.
+The comparison trains each tokenizer with resolved codes, raw codes and a fixed permutation of the resolved rows. Training uses seed 17 and the permutation uses seed 103. Each run exports a serving package (`model.pt`), its measured file size, an epoch log and per-listener hit counts. Package size includes the GRU, the embedding weights, catalog identifiers and any code lookup used during ranking. The report computes paired 95% bootstrap intervals over listeners for this training seed.
