@@ -1,0 +1,172 @@
+"""Train a next-track GRU and measure macro HitRate@20 over the entire catalog."""
+
+import argparse
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+from .queries import QUERIES, windows
+
+
+class Ranker(nn.Module):
+    def __init__(self, catalog_size, codes=None):
+        super().__init__()
+        self.gru = nn.GRU(32, 32, batch_first=True)
+        self.register_buffer("codes", codes)
+        self.embedding = nn.Embedding(catalog_size if codes is None else 4 * 128, 32)
+        nn.init.normal_(self.embedding.weight, std=0.05)
+
+    def vectors(self, items):
+        if self.codes is None:
+            return self.embedding(items)
+        indices = self.codes[items].long() + torch.arange(4) * 128
+        return self.embedding(indices).sum(dim=-2) / 2
+
+    def forward(self, history, lengths):
+        sequence, _ = self.gru(self.vectors(history))
+        return sequence[torch.arange(len(history)), lengths - 1]
+
+    def scores(self, states):
+        if self.codes is None:
+            return states @ self.embedding.weight.T
+        tables = self.embedding.weight.reshape(4, 128, 32)
+        scores = None
+        for level, table in enumerate(tables):
+            lookup = (states @ table.T)[:, self.codes[:, level].long()]
+            scores = lookup if scores is None else scores + lookup
+        return scores / 2
+
+
+def batch(data, targets):
+    history, lengths = windows(data, targets)
+    return (torch.from_numpy(history), torch.from_numpy(lengths),
+            torch.from_numpy(data["items"][targets]).long())
+
+
+def hit_at_20(scores, targets):
+    # The catalog is sorted by item ID, which breaks exact ties.
+    indices = torch.arange(scores.shape[1])
+    target_scores = scores.gather(1, targets[:, None])
+    ahead = (scores > target_scores) | ((scores == target_scores) & (indices < targets[:, None]))
+    return ahead.sum(dim=1) < 20
+
+
+@torch.no_grad()
+def evaluate(model, data, targets):
+    users, inverse = np.unique(data["users"][targets], return_inverse=True)
+    hits = []
+    for start in range(0, len(targets), 128):
+        h, lengths, y = batch(data, targets[start:start + 128])
+        scores = model.scores(model(h, lengths))
+        if not scores.isfinite().all():
+            raise ValueError("Non-finite catalog scores")
+        hits.append(hit_at_20(scores, y).numpy())
+    counts = np.bincount(inverse)
+    totals = np.bincount(inverse, weights=np.concatenate(hits)).astype(np.int64)
+    return float((totals / counts).mean()), np.stack([users, totals, counts], axis=1)
+
+
+def load_codes(path, key, shuffle, catalog):
+    if path is None:
+        if shuffle or key != "codes":
+            raise ValueError("Code options require a tokenizer artifact")
+        return None
+    with np.load(path) as pack:
+        if not np.array_equal(catalog, pack["item_ids"]):
+            raise ValueError("Tokenizer and query catalogs differ")
+        codes = pack[key]
+    if codes.dtype != np.uint8 or codes.shape != (len(catalog), 4) or codes.max() >= 128:
+        raise ValueError("Expected four 7-bit token indices per track")
+    if shuffle:
+        codes = np.random.default_rng(103).permutation(codes)
+    return torch.from_numpy(codes)
+
+
+def run(args):
+    with np.load(args.queries) as archive:
+        data = dict(archive)
+    catalog = data["catalog"]
+    if args.epochs < 1 or len(catalog) < 2:
+        raise ValueError("Need at least one epoch and two catalog tracks")
+    torch.set_num_threads(args.threads)
+    torch.manual_seed(args.seed)
+    codes = load_codes(args.tokenizer, args.code_key, args.shuffle, catalog)
+    model = Ranker(len(catalog), codes)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.002, weight_decay=0.0001)
+    order = np.random.default_rng(args.seed + 1)
+    candidates = np.random.default_rng(args.seed + 2)
+    train = data["train"]
+    validation = data["validation"]
+    if args.output.exists():
+        raise FileExistsError(args.output)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=args.output.parent) as tmp:
+        stage = Path(tmp) / "run"
+        stage.mkdir()
+        log = []
+        best = -1
+        for epoch in range(1, args.epochs + 1):
+            start = perf_counter()
+            targets = order.permutation(train)
+            loss_sum = 0.
+            model.train()
+            for offset in range(0, len(targets), 128):
+                h, lengths, y = batch(data, targets[offset:offset + 128])
+                negatives = torch.from_numpy(candidates.choice(len(catalog), min(256, len(catalog)), replace=False))
+                state = model(h, lengths)
+                positive = (state * model.vectors(y)).sum(1, keepdim=True)
+                negative = state @ model.vectors(negatives).T
+                negative = negative.masked_fill(negatives == y[:, None], -torch.inf)
+                loss = F.cross_entropy(torch.cat((positive, negative), dim=1), torch.zeros_like(y))
+                optimizer.zero_grad()
+                loss.backward()
+                nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+                optimizer.step()
+                loss_sum += loss.item() * len(y)
+            model.eval()
+            metric, per_user = evaluate(model, data, validation)
+            entry = dict(epoch=epoch, loss=loss_sum / len(train), validation_hr20=metric,
+                         seconds=perf_counter() - start)
+            print(entry, flush=True)
+            log.append(entry)
+            if metric > best:
+                best, best_epoch = metric, epoch
+                # The serving package includes only model tensors and catalog lookup.
+                torch.save(dict(model=model.state_dict(), catalog=torch.from_numpy(catalog)),
+                           stage / "model.pt")
+                np.save(stage / "validation_users.npy", per_user)
+            elif epoch - best_epoch >= 2:
+                break
+        package = stage / "model.pt"
+        model.load_state_dict(torch.load(package, weights_only=True)["model"])
+        summary = dict(seed=args.seed, tokenizer=str(args.tokenizer) if args.tokenizer else None,
+                       code_key=args.code_key, shuffled=args.shuffle, catalog=len(catalog),
+                       training_targets=len(train), validation_targets=len(validation),
+                       queries=str(args.queries), best_epoch=best_epoch, validation_hr20=best,
+                       package_bytes=package.stat().st_size, epochs=log)
+        if args.test:
+            summary["test_hr20"], per_user = evaluate(model, data, data["test"])
+            summary["test_targets"] = len(data["test"])
+            np.save(stage / "test_users.npy", per_user)
+        (stage / "results.json").write_text(json.dumps(summary, indent=2) + "\n")
+        stage.rename(args.output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--queries", type=Path, default=QUERIES)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--tokenizer", type=Path)
+    parser.add_argument("--code-key", choices=("codes", "raw_codes"), default="codes")
+    parser.add_argument("--shuffle", action="store_true")
+    parser.add_argument("--test", action="store_true")
+    run(parser.parse_args())
