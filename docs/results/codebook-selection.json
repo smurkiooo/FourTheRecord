@@ -1,0 +1,38 @@
+{
+  "selected_k": 256,
+  "seed": 17,
+  "validation": {
+    "dense32": {
+      "k": null,
+      "bytes": 3988029,
+      "hr20": 0.13376171939323708,
+      "checkpoint": "7b2ca6c19217434fe7f37765e82823ff0ab7ef77bcb6bc8b1e591e78efde4c3e"
+    },
+    "dense8": {
+      "k": null,
+      "bytes": 1084477,
+      "hr20": 0.06194634274060025,
+      "checkpoint": "efb5c45587b0e2eab3a1c69024c5d142dfa9b60902ed91c0441567d8f2d92a3f"
+    },
+    "rqvae_k64": {
+      "k": 64,
+      "bytes": 301047,
+      "hr20": 0.0636590219883413,
+      "checkpoint": "90e92d7fa45a835958dfe01eccfcc9bfa9e40f6b5958441d16646604d858aabf"
+    },
+    "rqvae_codes": {
+      "k": 128,
+      "bytes": 333815,
+      "hr20": 0.07276613788912492,
+      "checkpoint": "46f0cea56f45a2847a55ae26a45e7cf2b95385e315c3e05c9d426a0493aa0101"
+    },
+    "rqvae_k256": {
+      "k": 256,
+      "bytes": 399351,
+      "hr20": 0.08377146444562605,
+      "checkpoint": "45089ae05558b21b5e1cf200af62288ebe65a8d2220f8b15f7acd93cf67a1360"
+    }
+  },
+  "queries_sha256": "f1b50cd0a36e4444b4c0644201d0d9f227da2fbbb9191b9154b31089edaa3ee8",
+  "tokenizer_sha256": "40665b711681af12609b7793bae1888cf041e63124ac93ce3ae70c96401ec06e"
+}

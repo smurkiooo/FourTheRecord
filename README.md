@@ -208,3 +208,11 @@ The dashed line shows Dense32. The shaded band spans the permitted 0.5-point los
 ### Dense8 and the codebook-size study
 
 On the same seed-17 validation queries, Dense8 reached **6.195% HitRate@20** with a **1,084,477-byte** package (3.68× compression). Dense32 reached 13.376% at 3,988,029 bytes. The resolved K=128 RQ-VAE model reached 7.277% at 333,815 bytes. [Dense8 epoch log](docs/results/dense8-validation.json) · [Study protocol and reproduction commands](docs/codebook-study.md)
+
+| RQ-VAE K | Validation HitRate@20 | Package bytes | Compression vs Dense32 |
+| ---: | ---: | ---: | ---: |
+| 64 | 6.366% | 301,047 | 13.25× |
+| 128 | 7.277% | 333,815 | 11.95× |
+| 256 | 8.377% | 399,351 | 9.99× |
+
+K=256 had the highest validation HitRate@20 among the models reaching 4× compression. All three exceeded the allowed validation loss. The three-seed comparison uses the frozen K=256 tokenizer. [Validation selection and input checksums](docs/results/codebook-selection.json)
