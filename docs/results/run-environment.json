@@ -1,0 +1,20 @@
+{
+  "training_code_commit": "8d5f218",
+  "seed": 17,
+  "shuffle_seed": 103,
+  "python": "3.13.7",
+  "platform": "Darwin arm64",
+  "packages": {
+    "torch": "2.14.0",
+    "numpy": "2.4.3",
+    "pyarrow": "24.0.0",
+    "scikit-learn": "1.7.2"
+  },
+  "sha256": {
+    "queries.npz": "f1b50cd0a36e4444b4c0644201d0d9f227da2fbbb9191b9154b31089edaa3ee8",
+    "prepared/item_ids.npy": "66ac5c42dce0c7100ea9329f97f9ca4812d74471d58d05efd381231cc640e127",
+    "rqvae.npz": "728d2be0aa6ba1bc272ff3d1fc44dace096e76d61ab2910b6dff2a29fa213872",
+    "simhash.npz": "9248f802122fd7ce761aa9b03d9fb996000bb3564c2d7ce20e1f1a76aa1394ec",
+    "semantic_ids.npz": "bc7381661bb3722c16c46f2b2eeb6f79517b7cf5da7e1a89b41cd147bf115e91"
+  }
+}

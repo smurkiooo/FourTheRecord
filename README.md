@@ -196,3 +196,11 @@ Each resolved-code model achieved 11.95× compression. RQ-VAE had the highest te
 | RQ-VAE | 6.887% | +0.172 | [+0.029, +0.311] |
 | Residual k-means | 6.913% | -0.113 | [-0.265, +0.041] |
 | SimHash | 5.704% | -0.013 | [-0.165, +0.142] |
+
+### Audio assignment and the shuffled control
+
+Keeping the audio assignment improved test HitRate@20 over shuffled resolved codes for all three tokenizers. The gains were 2.654 percentage points for RQ-VAE, 2.711 for residual k-means and 1.938 for SimHash. Each paired listener interval excluded zero. These intervals describe listener variation at training seed 17. Variation across training seeds remains unmeasured.
+
+![Validation and test HitRate@20 for raw, resolved and shuffled track codes against Dense32](docs/figures/ranking-accuracy.png)
+
+The dashed line shows Dense32. The shaded band spans the permitted 0.5-point loss. Reproduce the figure from the committed run logs with `python3 scripts/plot_ranking.py`. [Full comparison and paired intervals](docs/results/ranking.md) · [Run environment and input checksums](docs/results/run-environment.json)
