@@ -5,6 +5,8 @@
 p.s the name is a play on “for the record,” with four bytes per track in case somebody didn't catch that ;).
 The repository prepares listening histories, assigns audio-derived track codes and compares next-track ranking models.
 
+p.p.s. i plan to try to implement FLASH (Fast LLM-Aligned SimHash for Generative Recommendation) framework for building semantic IDs from this [paper by researchers from Amazon and the university of Illinois Chicago](https://arxiv.org/pdf/2610.07402) and compare it to RQ-VAE. Authors state that FLASH achieves SOTA  performance across multiple datasets without requiring any tokenizer training, while exhibiting stronger generalization in cold-start scenarios
+
 
 ## Motivation and goals
 
