@@ -204,3 +204,7 @@ Keeping the audio assignment improved test HitRate@20 over shuffled resolved cod
 ![Validation and test HitRate@20 for raw, resolved and shuffled track codes against Dense32](docs/figures/ranking-accuracy.png)
 
 The dashed line shows Dense32. The shaded band spans the permitted 0.5-point loss. Reproduce the figure from the committed run logs with `python3 scripts/plot_ranking.py`. [Full comparison and paired intervals](docs/results/ranking.md) · [Run environment and input checksums](docs/results/run-environment.json)
+
+### Dense8 and the codebook-size study
+
+On the same seed-17 validation queries, Dense8 reached **6.195% HitRate@20** with a **1,084,477-byte** package (3.68× compression). Dense32 reached 13.376% at 3,988,029 bytes. The resolved K=128 RQ-VAE model reached 7.277% at 333,815 bytes. [Dense8 epoch log](docs/results/dense8-validation.json) · [Study protocol and reproduction commands](docs/codebook-study.md)
