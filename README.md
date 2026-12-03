@@ -216,3 +216,20 @@ On the same seed-17 validation queries, Dense8 reached **6.195% HitRate@20** wit
 | 256 | 8.377% | 399,351 | 9.99× |
 
 K=256 had the highest validation HitRate@20 among the models reaching 4× compression. All three exceeded the allowed validation loss. The three-seed comparison uses the frozen K=256 tokenizer. [Validation selection and input checksums](docs/results/codebook-selection.json)
+
+### Three-seed test results
+
+Each of the twelve frozen checkpoints ranked 30,000 tracks for 136,817 targets from 8,089 listeners. The table shows macro HitRate@20.
+
+| Model | Seed 17 | Seed 29 | Seed 43 | Mean | Serving bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 3,988,029 |
+| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 1,084,477 |
+| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 399,351 |
+| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 399,351 |
+
+The K=256 package achieved 9.99× compression relative to Dense32. Mean test accuracy fell by 4.319 percentage points (paired 95% interval for RQ-VAE minus Dense32: −4.518 to −4.115). The entire interval exceeds the allowed loss of 0.5 points. RQ-VAE gained 2.626 points over its shuffled control (2.443 to 2.812) and 2.276 points over Dense8 (2.028 to 2.542).
+
+![Validation size and accuracy for five candidates, alongside test HitRate@20 by training seed](docs/figures/codebook-study.png)
+
+The dotted lines mark the maximum package size and minimum validation accuracy allowed by the study targets. Reproduce the figure with `python3 scripts/plot_codebook_study.py`. [Per-seed results, paired intervals and checkpoint checksums](docs/results/codebook-test.json)
