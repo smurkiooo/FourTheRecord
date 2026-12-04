@@ -1,5 +1,6 @@
 """Select a training cohort and write chronological splits and a shared catalog."""
 
+import argparse
 import hashlib
 import json
 import sqlite3
@@ -42,30 +43,38 @@ def cohort(source, start, stop, limit):
     return pa.array(sorted(users, key=priority)[:limit], type=pa.uint32())
 
 
-def positive_rows(source, users, first, batch_size):
-    columns = ["uid", "timestamp", "item_id", "played_ratio_pct"]
+def positive_rows(source, users, first, stop, batch_size):
+    columns = ["uid", "timestamp", "item_id", "played_ratio_pct", "is_organic"]
     for batch in source.iter_batches(columns=columns, batch_size=batch_size):
         mask = pc.and_(pc.is_in(batch.column(0), value_set=users),
                        pc.greater_equal(batch.column(1), first))
-        batch = batch.filter(mask)
+        batch = batch.filter(pc.and_(mask, pc.less(batch.column(1), stop)))
         batch = batch.filter(pc.greater_equal(batch.column(3), 50))
-        yield from zip(*(col.to_pylist() for col in batch.columns[:3]))
+        yield from zip(*(col.to_pylist() for col in (*batch.columns[:3], batch.column(4))))
 
 
-def clean_events(source, users, first, batch_size):
+def clean_events(source, users, first, stop, batch_size):
     buffers = [array("I") for _ in range(3)]
+    sources = array("B")
     previous = None
-    rows = positive_rows(source, users, first, batch_size)
+    rows = positive_rows(source, users, first, stop, batch_size)
     for key, group in groupby(rows, key=lambda row: row[:2]):
         if previous is not None and key <= previous:
             raise ValueError("Expected listens sorted by uid and timestamp")
         previous = key
-        items = {row[2] for row in group}
+        pairs = {(row[2], row[3]) for row in group}
+        items = {item for item, _ in pairs}
         if len(items) == 1:
+            flags = {flag for _, flag in pairs}
+            if not flags <= {0, 1}:
+                raise ValueError("Invalid is_organic flag")
+            sources.append(2 if len(flags) > 1 else flags.pop())
             for buf, value in zip(buffers, (*key, items.pop())):
                 buf.append(value)
-    return pa.table(dict(zip(("uid", "timestamp", "item_id"),
-                             (pa.array(b, type=pa.uint32()) for b in buffers))))
+    columns = {name: pa.array(buf, type=pa.uint32())
+               for name, buf in zip(("uid", "timestamp", "item_id"), buffers)}
+    columns["is_organic"] = pa.array(sources, type=pa.uint8())
+    return pa.table(columns)
 
 
 def catalog(audio_path, counts, limit, temp):
@@ -109,7 +118,7 @@ def catalog(audio_path, counts, limit, temp):
     return np.asarray(ids, dtype=np.uint32), audio
 
 
-def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_size=32768):
+def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_size=32768, offset_days=0):
     if output.exists():
         raise FileExistsError(f"Move {output} before preparing another dataset")
     source = pq.ParquetFile(raw / LISTENS)
@@ -117,9 +126,13 @@ def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_si
     latest = max((t for t in maxima if t is not None), default=None)
     if latest is None:
         raise ValueError("The listens file contains no timestamps")
-    splits = windows(latest + 5)
+    if offset_days < 0:
+        raise ValueError("offset_days must be nonnegative")
+    splits = windows(latest + 5 - offset_days * DAY)
+    if splits["train"][0] < 0:
+        raise ValueError("Training window begins before the dataset origin")
     users = cohort(source, *splits["train"], user_limit)
-    events = clean_events(source, users, splits["train"][0], batch_size)
+    events = clean_events(source, users, splits["train"][0], splits["test"][1], batch_size)
     ts = events["timestamp"]
 
     def interval(start, stop):
@@ -138,6 +151,8 @@ def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_si
         sizes = {}
         for name, bounds in splits.items():
             rows = interval(*bounds)
+            if name != "train":
+                pq.write_table(rows, stage / f"{name}_full.parquet")
             selected = rows.filter(pc.is_in(rows["item_id"], value_set=pa.array(ids)))
             pq.write_table(selected, stage / f"{name}.parquet")
             sizes[name] = {
@@ -153,4 +168,8 @@ def prepare(raw=RAW, output=OUTPUT, user_limit=None, track_limit=30000, batch_si
 
 
 if __name__ == "__main__":
-    prepare()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--offset-days", type=int, default=0)
+    args = parser.parse_args()
+    prepare(output=args.output, offset_days=args.offset_days)

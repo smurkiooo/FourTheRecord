@@ -235,3 +235,7 @@ The K=256 package achieved 9.99× compression relative to Dense32. Mean test acc
 ![Validation size and accuracy for five candidates, alongside test HitRate@20 by training seed](docs/figures/codebook-study.png)
 
 The dotted lines mark the maximum package size and minimum validation accuracy allowed by the study targets. Reproduce the figure with `python3 scripts/plot_codebook_study.py`. [Per-seed results, paired intervals and checkpoint checksums](docs/results/codebook-test.json)
+
+### Full-stream and historical evaluation
+
+On the latest test window, Dense32 reached 12.518% HR@20 across all eligible catalog targets and 8.149% across all 1,536,609 cleaned plays. RQ-VAE K=256 reached 8.171% and 5.269%, respectively (seed 17). The full-stream metric counts a miss when the target falls outside the catalog or the listener has no earlier catalog play. The comparison also separates organic and recommendation-driven plays and repeats training on earlier windows. [Temporal comparison and reproduction](docs/temporal-comparison.md)

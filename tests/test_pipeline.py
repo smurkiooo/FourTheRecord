@@ -31,6 +31,33 @@ class PipelineTests(unittest.TestCase):
                 self.assertTrue(fetch.call_args.kwargs["force_download"])
                 self.assertEqual(fetch.call_args.kwargs["revision"], download.REVISION)
 
+    def test_offset_rebuilds_cohort_and_catalog_from_earlier_training_window(self):
+        day = 86400
+        end = 300 * day
+        early = windows(end - 56 * day)
+        late = windows(end)
+        early_test = early["test"][0]
+        self.assertLess(early_test, late["train"][1])
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            path = root / download.LISTENS
+            path.parent.mkdir(parents=True)
+            pq.write_table(pa.table({
+                "uid": [1, 1, 1, 2, 2],
+                "timestamp": [early["train"][0], early_test, end - 5, early_test, early_test + 5],
+                "item_id": [10, 20, 20, 20, 20],
+                "played_ratio_pct": [90] * 5, "is_organic": [1] * 5,
+            }), path)
+            pq.write_table(pa.table({"item_id": [10, 20], "normalized_embed": [[1.], [1.]]}),
+                           root / download.AUDIO)
+            for offset, expected in ((56, [10]), (0, [20])):
+                out = root / str(offset)
+                prepare(root, out, offset_days=offset)
+                np.testing.assert_array_equal(np.load(out / "item_ids.npy"), expected)
+            early_targets = pq.read_table(root / "56" / "test_full.parquet")
+            self.assertEqual(early_targets["uid"].to_pylist(), [1])
+            self.assertEqual(early_targets["item_id"].to_pylist(), [20])
+
     def test_temporal_pipeline_and_codes(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
@@ -52,8 +79,9 @@ class PipelineTests(unittest.TestCase):
                 (1, test + 5, 7, 80), (2, end - 5, 1, 100),
             ]
             columns = ["uid", "timestamp", "item_id", "played_ratio_pct"]
-            pq.write_table(pa.table({key: pa.array(col, type=pa.uint32())
-                                     for key, col in zip(columns, zip(*rows))}), path)
+            events = {key: pa.array(col, type=pa.uint32()) for key, col in zip(columns, zip(*rows))}
+            events["is_organic"] = [0, 1] + [1] * (len(rows) - 2)
+            pq.write_table(pa.table(events), path)
             pq.write_table(pa.table({
                 "item_id": pa.array([1, 2, 3, 5, 5, 6, 7], type=pa.uint32()),
                 "normalized_embed": [[1., 0.], [0., 1.], [-1., 0.], [1., 1.],
@@ -63,6 +91,8 @@ class PipelineTests(unittest.TestCase):
             prepare(root, out, batch_size=1)
             for name, expected in [("train", [1, 2, 3]), ("validation", [1]), ("test", [2])]:
                 self.assertEqual(pq.read_table(out / f"{name}.parquet")["item_id"].to_pylist(), expected)
+            self.assertEqual(pq.read_table(out / "train.parquet")["is_organic"].to_pylist(), [2, 1, 1])
+            self.assertEqual(pq.read_table(out / "test_full.parquet")["item_id"].to_pylist(), [2, 7])
             before = np.load(out / "audio.npy")
             result = root / "codes.npz"
             quantize(out, result, k=2)

@@ -90,3 +90,7 @@ Each model ranked 30,000 tracks for 136,817 test targets from 8,089 listeners. H
 | Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 4.399% | 0.03030 | 399,351 |
 
 RQ-VAE gained 2.626 percentage points over shuffled codes (paired 95% interval, 2.443 to 2.812). Its loss against Dense32 was 4.319 points (4.115 to 4.518). The intervals measure variation across listeners for this catalog, these periods and these three training seeds. [Study protocol](docs/codebook-study.md) · [Full report](docs/results/codebook-test.json)
+
+### Full-stream and historical tests
+
+The latest test contains 1,536,609 cleaned plays. Dense32 reached 12.518% HR@20 on all eligible catalog targets and 8.149% on all cleaned plays. RQ-VAE K=256 reached 8.171% and 5.269% with the same training seed (17). A target outside the catalog counts as a miss. A target with no earlier catalog history also counts as a miss. The study also tests earlier periods and reports results by play source. [Results and procedure](docs/temporal-comparison.md)

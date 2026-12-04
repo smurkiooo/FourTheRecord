@@ -1,0 +1,869 @@
+{
+  "seed": 17,
+  "windows_by_offset_days": {
+    "112": {
+      "split": "test",
+      "windows": {
+        "train": [
+          3532405,
+          13900405
+        ],
+        "validation": [
+          13902205,
+          15111805
+        ],
+        "test": [
+          15113605,
+          16323205
+        ]
+      },
+      "catalog_size": 30000,
+      "packages": {
+        "dense32": {
+          "bytes": 3988029,
+          "sha256": "36766526ce36aa8f38719bf52fe8e0660232d4797aa1a618b2b69c111117d95b"
+        },
+        "rqvae_k256": {
+          "bytes": 399351,
+          "sha256": "381a0bf44baa140e3e34ed12adfa54392b63e8fba2ae4206b24cbd39d4f9c2bb"
+        }
+      },
+      "models": {
+        "recency": {
+          "full_stream": {
+            "all": {
+              "events": 1064620,
+              "listeners": 5703,
+              "catalog_events": 717479,
+              "scorable_events": 717464,
+              "macro_coverage": 0.6780666429838874,
+              "hr20": 0.11908461473996407,
+              "hr10": 0.08341297734353317,
+              "ndcg10": 0.04766562911867496
+            },
+            "organic": {
+              "events": 465243,
+              "listeners": 4928,
+              "catalog_events": 308240,
+              "scorable_events": 308233,
+              "macro_coverage": 0.6567378374437002,
+              "hr20": 0.18160849094746107,
+              "hr10": 0.12842665411686488,
+              "ndcg10": 0.07448671727094565
+            },
+            "recommended": {
+              "events": 599367,
+              "listeners": 4599,
+              "catalog_events": 409231,
+              "scorable_events": 409223,
+              "macro_coverage": 0.6904523037176756,
+              "hr20": 0.02323671784758869,
+              "hr10": 0.015308388856110728,
+              "ndcg10": 0.008870532575992443
+            },
+            "mixed": {
+              "events": 10,
+              "listeners": 10,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 0.8,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 717464,
+              "listeners": 5572,
+              "catalog_events": 717464,
+              "scorable_events": 717464,
+              "macro_coverage": 1.0,
+              "hr20": 0.1784324914875973,
+              "hr10": 0.1259194245736072,
+              "ndcg10": 0.0721164889391296
+            },
+            "organic": {
+              "events": 308233,
+              "listeners": 4711,
+              "catalog_events": 308233,
+              "scorable_events": 308233,
+              "macro_coverage": 1.0,
+              "hr20": 0.2756878378630651,
+              "hr10": 0.1959411007832912,
+              "ndcg10": 0.11397715817078306
+            },
+            "recommended": {
+              "events": 409223,
+              "listeners": 4474,
+              "catalog_events": 409223,
+              "scorable_events": 409223,
+              "macro_coverage": 1.0,
+              "hr20": 0.03650116310937563,
+              "hr10": 0.02374522752999257,
+              "ndcg10": 0.01378862744479347
+            },
+            "mixed": {
+              "events": 8,
+              "listeners": 8,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        },
+        "dense32": {
+          "full_stream": {
+            "all": {
+              "events": 1064620,
+              "listeners": 5703,
+              "catalog_events": 717479,
+              "scorable_events": 717464,
+              "macro_coverage": 0.6780666429838874,
+              "hr20": 0.07787551097588659,
+              "hr10": 0.05238956982489001,
+              "ndcg10": 0.028862149042773885
+            },
+            "organic": {
+              "events": 465243,
+              "listeners": 4928,
+              "catalog_events": 308240,
+              "scorable_events": 308233,
+              "macro_coverage": 0.6567378374437002,
+              "hr20": 0.1045245910190238,
+              "hr10": 0.07300275405114005,
+              "ndcg10": 0.04068451019919723
+            },
+            "recommended": {
+              "events": 599367,
+              "listeners": 4599,
+              "catalog_events": 409231,
+              "scorable_events": 409223,
+              "macro_coverage": 0.6904523037176756,
+              "hr20": 0.03855014300505379,
+              "hr10": 0.02165042647421565,
+              "ndcg10": 0.010632883063284568
+            },
+            "mixed": {
+              "events": 10,
+              "listeners": 10,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 0.8,
+              "hr20": 0.1,
+              "hr10": 0.1,
+              "ndcg10": 0.03333333333333333
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 717464,
+              "listeners": 5572,
+              "catalog_events": 717464,
+              "scorable_events": 717464,
+              "macro_coverage": 1.0,
+              "hr20": 0.11358015786781865,
+              "hr10": 0.07648912163927277,
+              "ndcg10": 0.04188556012031447
+            },
+            "organic": {
+              "events": 308233,
+              "listeners": 4711,
+              "catalog_events": 308233,
+              "scorable_events": 308233,
+              "macro_coverage": 1.0,
+              "hr20": 0.15365814395954913,
+              "hr10": 0.10718092449594091,
+              "ndcg10": 0.05931932318645096
+            },
+            "recommended": {
+              "events": 409223,
+              "listeners": 4474,
+              "catalog_events": 409223,
+              "scorable_events": 409223,
+              "macro_coverage": 1.0,
+              "hr20": 0.054870298418297644,
+              "hr10": 0.031207495810188467,
+              "ndcg10": 0.015163405587293574
+            },
+            "mixed": {
+              "events": 8,
+              "listeners": 8,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 1.0,
+              "hr20": 0.125,
+              "hr10": 0.125,
+              "ndcg10": 0.041666666666666664
+            }
+          }
+        },
+        "rqvae_k256": {
+          "full_stream": {
+            "all": {
+              "events": 1064620,
+              "listeners": 5703,
+              "catalog_events": 717479,
+              "scorable_events": 717464,
+              "macro_coverage": 0.6780666429838874,
+              "hr20": 0.05093222544312343,
+              "hr10": 0.03524687027919367,
+              "ndcg10": 0.020421972934603398
+            },
+            "organic": {
+              "events": 465243,
+              "listeners": 4928,
+              "catalog_events": 308240,
+              "scorable_events": 308233,
+              "macro_coverage": 0.6567378374437002,
+              "hr20": 0.06998804172675924,
+              "hr10": 0.0501286861950373,
+              "ndcg10": 0.029490228788344983
+            },
+            "recommended": {
+              "events": 599367,
+              "listeners": 4599,
+              "catalog_events": 409231,
+              "scorable_events": 409223,
+              "macro_coverage": 0.6904523037176756,
+              "hr20": 0.02187764125359489,
+              "hr10": 0.012380311579922088,
+              "ndcg10": 0.006154039649740159
+            },
+            "mixed": {
+              "events": 10,
+              "listeners": 10,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 0.8,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 717464,
+              "listeners": 5572,
+              "catalog_events": 717464,
+              "scorable_events": 717464,
+              "macro_coverage": 1.0,
+              "hr20": 0.07413250937392638,
+              "hr10": 0.05061575773637285,
+              "ndcg10": 0.028920791643187126
+            },
+            "organic": {
+              "events": 308233,
+              "listeners": 4711,
+              "catalog_events": 308233,
+              "scorable_events": 308233,
+              "macro_coverage": 1.0,
+              "hr20": 0.10249116932519652,
+              "hr10": 0.07264451903621248,
+              "ndcg10": 0.042027267328048824
+            },
+            "recommended": {
+              "events": 409223,
+              "listeners": 4474,
+              "catalog_events": 409223,
+              "scorable_events": 409223,
+              "macro_coverage": 1.0,
+              "hr20": 0.0321452910490163,
+              "hr10": 0.017943628771057506,
+              "ndcg10": 0.008796469082125283
+            },
+            "mixed": {
+              "events": 8,
+              "listeners": 8,
+              "catalog_events": 8,
+              "scorable_events": 8,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        }
+      }
+    },
+    "56": {
+      "split": "test",
+      "windows": {
+        "train": [
+          8370805,
+          18738805
+        ],
+        "validation": [
+          18740605,
+          19950205
+        ],
+        "test": [
+          19952005,
+          21161605
+        ]
+      },
+      "catalog_size": 30000,
+      "packages": {
+        "dense32": {
+          "bytes": 3988029,
+          "sha256": "13817b377a0e227691f545e91606396994505fe5d7331218f6a1fc71e77eed4d"
+        },
+        "rqvae_k256": {
+          "bytes": 399351,
+          "sha256": "45afe4b36dbb208380c691e25811786d0a776ad8509a51aa9be53794472cfbfd"
+        }
+      },
+      "models": {
+        "recency": {
+          "full_stream": {
+            "all": {
+              "events": 1268953,
+              "listeners": 6572,
+              "catalog_events": 843771,
+              "scorable_events": 843744,
+              "macro_coverage": 0.667886615493718,
+              "hr20": 0.12476224780301118,
+              "hr10": 0.08746309678106563,
+              "ndcg10": 0.05104542758645783
+            },
+            "organic": {
+              "events": 593974,
+              "listeners": 5784,
+              "catalog_events": 386153,
+              "scorable_events": 386139,
+              "macro_coverage": 0.6530411067134363,
+              "hr20": 0.18307683588099471,
+              "hr10": 0.12779828526100023,
+              "ndcg10": 0.07502375578792732
+            },
+            "recommended": {
+              "events": 674964,
+              "listeners": 5239,
+              "catalog_events": 457607,
+              "scorable_events": 457594,
+              "macro_coverage": 0.6761452438954446,
+              "hr20": 0.02399122492172966,
+              "hr10": 0.016105429530632067,
+              "ndcg10": 0.009872456217635564
+            },
+            "mixed": {
+              "events": 15,
+              "listeners": 15,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 0.7333333333333333,
+              "hr20": 0.13333333333333333,
+              "hr10": 0.13333333333333333,
+              "ndcg10": 0.13333333333333333
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 843744,
+              "listeners": 6434,
+              "catalog_events": 843744,
+              "scorable_events": 843744,
+              "macro_coverage": 1.0,
+              "hr20": 0.19113111612806735,
+              "hr10": 0.13514366568484296,
+              "ndcg10": 0.07931425874547726
+            },
+            "organic": {
+              "events": 386139,
+              "listeners": 5556,
+              "catalog_events": 386139,
+              "scorable_events": 386139,
+              "macro_coverage": 1.0,
+              "hr20": 0.28301807488120456,
+              "hr10": 0.20079834196382382,
+              "ndcg10": 0.11853340815352648
+            },
+            "recommended": {
+              "events": 457594,
+              "listeners": 5052,
+              "catalog_events": 457594,
+              "scorable_events": 457594,
+              "macro_coverage": 1.0,
+              "hr20": 0.03932845188598167,
+              "hr10": 0.025783753088931508,
+              "ndcg10": 0.015666338343475958
+            },
+            "mixed": {
+              "events": 11,
+              "listeners": 11,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 1.0,
+              "hr20": 0.18181818181818182,
+              "hr10": 0.18181818181818182,
+              "ndcg10": 0.18181818181818182
+            }
+          }
+        },
+        "dense32": {
+          "full_stream": {
+            "all": {
+              "events": 1268953,
+              "listeners": 6572,
+              "catalog_events": 843771,
+              "scorable_events": 843744,
+              "macro_coverage": 0.667886615493718,
+              "hr20": 0.07995044914619877,
+              "hr10": 0.05260942352798151,
+              "ndcg10": 0.028826951042383628
+            },
+            "organic": {
+              "events": 593974,
+              "listeners": 5784,
+              "catalog_events": 386153,
+              "scorable_events": 386139,
+              "macro_coverage": 0.6530411067134363,
+              "hr20": 0.10582589059310163,
+              "hr10": 0.07234272311623907,
+              "ndcg10": 0.03996722829993501
+            },
+            "recommended": {
+              "events": 674964,
+              "listeners": 5239,
+              "catalog_events": 457607,
+              "scorable_events": 457594,
+              "macro_coverage": 0.6761452438954446,
+              "hr20": 0.03695075068701874,
+              "hr10": 0.019978086039268386,
+              "ndcg10": 0.009605509328379351
+            },
+            "mixed": {
+              "events": 15,
+              "listeners": 15,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 0.7333333333333333,
+              "hr20": 0.06666666666666667,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 843744,
+              "listeners": 6434,
+              "catalog_events": 843744,
+              "scorable_events": 843744,
+              "macro_coverage": 1.0,
+              "hr20": 0.11931378495445832,
+              "hr10": 0.0790504039527212,
+              "ndcg10": 0.04329458618006051
+            },
+            "organic": {
+              "events": 386139,
+              "listeners": 5556,
+              "catalog_events": 386139,
+              "scorable_events": 386139,
+              "macro_coverage": 1.0,
+              "hr20": 0.15911976940415395,
+              "hr10": 0.10971673115428121,
+              "ndcg10": 0.060594785464278635
+            },
+            "recommended": {
+              "events": 457594,
+              "listeners": 5052,
+              "catalog_events": 457594,
+              "scorable_events": 457594,
+              "macro_coverage": 1.0,
+              "hr20": 0.05451799643093641,
+              "hr10": 0.02991636250751318,
+              "ndcg10": 0.014453992206575287
+            },
+            "mixed": {
+              "events": 11,
+              "listeners": 11,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 1.0,
+              "hr20": 0.09090909090909091,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        },
+        "rqvae_k256": {
+          "full_stream": {
+            "all": {
+              "events": 1268953,
+              "listeners": 6572,
+              "catalog_events": 843771,
+              "scorable_events": 843744,
+              "macro_coverage": 0.667886615493718,
+              "hr20": 0.053049840719350067,
+              "hr10": 0.03674898933721672,
+              "ndcg10": 0.021083718528032078
+            },
+            "organic": {
+              "events": 593974,
+              "listeners": 5784,
+              "catalog_events": 386153,
+              "scorable_events": 386139,
+              "macro_coverage": 0.6530411067134363,
+              "hr20": 0.07178898396626784,
+              "hr10": 0.05065718026236178,
+              "ndcg10": 0.02921811659687096
+            },
+            "recommended": {
+              "events": 674964,
+              "listeners": 5239,
+              "catalog_events": 457607,
+              "scorable_events": 457594,
+              "macro_coverage": 0.6761452438954446,
+              "hr20": 0.021189315108988978,
+              "hr10": 0.012468892020585876,
+              "ndcg10": 0.006192429347218039
+            },
+            "mixed": {
+              "events": 15,
+              "listeners": 15,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 0.7333333333333333,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 843744,
+              "listeners": 6434,
+              "catalog_events": 843744,
+              "scorable_events": 843744,
+              "macro_coverage": 1.0,
+              "hr20": 0.07973099578805237,
+              "hr10": 0.05448793814602135,
+              "ndcg10": 0.031027973397051146
+            },
+            "organic": {
+              "events": 386139,
+              "listeners": 5556,
+              "catalog_events": 386139,
+              "scorable_events": 386139,
+              "macro_coverage": 1.0,
+              "hr20": 0.10796902750562984,
+              "hr10": 0.07559670350410032,
+              "ndcg10": 0.043405712116330264
+            },
+            "recommended": {
+              "events": 457594,
+              "listeners": 5052,
+              "catalog_events": 457594,
+              "scorable_events": 457594,
+              "macro_coverage": 1.0,
+              "hr20": 0.0324956911297244,
+              "hr10": 0.018860093079366574,
+              "ndcg10": 0.009428023601574314
+            },
+            "mixed": {
+              "events": 11,
+              "listeners": 11,
+              "catalog_events": 11,
+              "scorable_events": 11,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        }
+      }
+    },
+    "0": {
+      "split": "test",
+      "windows": {
+        "train": [
+          13209205,
+          23577205
+        ],
+        "validation": [
+          23579005,
+          24788605
+        ],
+        "test": [
+          24790405,
+          26000005
+        ]
+      },
+      "catalog_size": 30000,
+      "models": {
+        "recency": {
+          "full_stream": {
+            "all": {
+              "events": 1536609,
+              "listeners": 8377,
+              "catalog_events": 982778,
+              "scorable_events": 982727,
+              "macro_coverage": 0.6466964999050471,
+              "hr20": 0.11872986401500482,
+              "hr10": 0.08506339558374389,
+              "ndcg10": 0.05012154764590774
+            },
+            "organic": {
+              "events": 677024,
+              "listeners": 7252,
+              "catalog_events": 427651,
+              "scorable_events": 427612,
+              "macro_coverage": 0.6268028233640809,
+              "hr20": 0.176766579172714,
+              "hr10": 0.1275347366063802,
+              "ndcg10": 0.07534937237542047
+            },
+            "recommended": {
+              "events": 859579,
+              "listeners": 6511,
+              "catalog_events": 555124,
+              "scorable_events": 555112,
+              "macro_coverage": 0.6639644203429208,
+              "hr20": 0.02246557565509778,
+              "hr10": 0.015095462938356048,
+              "ndcg10": 0.009693975148671539
+            },
+            "mixed": {
+              "events": 6,
+              "listeners": 6,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 0.5,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 982727,
+              "listeners": 8089,
+              "catalog_events": 982727,
+              "scorable_events": 982727,
+              "macro_coverage": 1.0,
+              "hr20": 0.18465638918981353,
+              "hr10": 0.1338766561692432,
+              "ndcg10": 0.07932496496871187
+            },
+            "organic": {
+              "events": 427612,
+              "listeners": 6858,
+              "catalog_events": 427612,
+              "scorable_events": 427612,
+              "macro_coverage": 1.0,
+              "hr20": 0.2809872561935164,
+              "hr10": 0.2052878176470278,
+              "ndcg10": 0.12189438540162369
+            },
+            "recommended": {
+              "events": 555112,
+              "listeners": 6287,
+              "catalog_events": 555112,
+              "scorable_events": 555112,
+              "macro_coverage": 1.0,
+              "hr20": 0.034824533136630156,
+              "hr10": 0.023044411321294117,
+              "ndcg10": 0.014801294657228518
+            },
+            "mixed": {
+              "events": 3,
+              "listeners": 3,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        },
+        "dense32": {
+          "full_stream": {
+            "all": {
+              "events": 1536609,
+              "listeners": 8377,
+              "catalog_events": 982778,
+              "scorable_events": 982727,
+              "macro_coverage": 0.6466964999050471,
+              "hr20": 0.08149491318850359,
+              "hr10": 0.0555761712704416,
+              "ndcg10": 0.031143846497842857
+            },
+            "organic": {
+              "events": 677024,
+              "listeners": 7252,
+              "catalog_events": 427651,
+              "scorable_events": 427612,
+              "macro_coverage": 0.6268028233640809,
+              "hr20": 0.10578997246867247,
+              "hr10": 0.07445598132905705,
+              "ndcg10": 0.042200699407801634
+            },
+            "recommended": {
+              "events": 859579,
+              "listeners": 6511,
+              "catalog_events": 555124,
+              "scorable_events": 555112,
+              "macro_coverage": 0.6639644203429208,
+              "hr20": 0.03885364674940684,
+              "hr10": 0.022152992378800182,
+              "ndcg10": 0.010891712401369543
+            },
+            "mixed": {
+              "events": 6,
+              "listeners": 6,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 0.5,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 982727,
+              "listeners": 8089,
+              "catalog_events": 982727,
+              "scorable_events": 982727,
+              "macro_coverage": 1.0,
+              "hr20": 0.1251776650506751,
+              "hr10": 0.08584755211392402,
+              "ndcg10": 0.04824426433033183
+            },
+            "organic": {
+              "events": 427612,
+              "listeners": 6858,
+              "catalog_events": 427612,
+              "scorable_events": 427612,
+              "macro_coverage": 1.0,
+              "hr20": 0.16555936530648224,
+              "hr10": 0.11710192814116263,
+              "ndcg10": 0.06646475913884216
+            },
+            "recommended": {
+              "events": 555112,
+              "listeners": 6287,
+              "catalog_events": 555112,
+              "scorable_events": 555112,
+              "macro_coverage": 1.0,
+              "hr20": 0.05748363280754136,
+              "hr10": 0.032870177517685284,
+              "ndcg10": 0.01619880401266408
+            },
+            "mixed": {
+              "events": 3,
+              "listeners": 3,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        },
+        "rqvae_k256": {
+          "full_stream": {
+            "all": {
+              "events": 1536609,
+              "listeners": 8377,
+              "catalog_events": 982778,
+              "scorable_events": 982727,
+              "macro_coverage": 0.6466964999050471,
+              "hr20": 0.05269159838052111,
+              "hr10": 0.03698944161134338,
+              "ndcg10": 0.021765534160450847
+            },
+            "organic": {
+              "events": 677024,
+              "listeners": 7252,
+              "catalog_events": 427651,
+              "scorable_events": 427612,
+              "macro_coverage": 0.6268028233640809,
+              "hr20": 0.06981269832353053,
+              "hr10": 0.050116289653390086,
+              "ndcg10": 0.02997748737389438
+            },
+            "recommended": {
+              "events": 859579,
+              "listeners": 6511,
+              "catalog_events": 555124,
+              "scorable_events": 555112,
+              "macro_coverage": 0.6639644203429208,
+              "hr20": 0.022305116724228937,
+              "hr10": 0.013213037901820655,
+              "ndcg10": 0.006586606072793119
+            },
+            "mixed": {
+              "events": 6,
+              "listeners": 6,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 0.5,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          },
+          "catalog": {
+            "all": {
+              "events": 982727,
+              "listeners": 8089,
+              "catalog_events": 982727,
+              "scorable_events": 982727,
+              "macro_coverage": 1.0,
+              "hr20": 0.08171489434653413,
+              "hr10": 0.05672931955474539,
+              "ndcg10": 0.0333453776955825
+            },
+            "organic": {
+              "events": 427612,
+              "listeners": 6858,
+              "catalog_events": 427612,
+              "scorable_events": 427612,
+              "macro_coverage": 1.0,
+              "hr20": 0.10988450141103707,
+              "hr10": 0.07817271465290657,
+              "ndcg10": 0.0466372856121329
+            },
+            "recommended": {
+              "events": 555112,
+              "listeners": 6287,
+              "catalog_events": 555112,
+              "scorable_events": 555112,
+              "macro_coverage": 1.0,
+              "hr20": 0.03344222897337265,
+              "hr10": 0.019518425210296977,
+              "ndcg10": 0.009775055872495117
+            },
+            "mixed": {
+              "events": 3,
+              "listeners": 3,
+              "catalog_events": 3,
+              "scorable_events": 3,
+              "macro_coverage": 1.0,
+              "hr20": 0.0,
+              "hr10": 0.0,
+              "ndcg10": 0.0
+            }
+          }
+        }
+      },
+      "packages": {
+        "dense32": {
+          "bytes": 3988029,
+          "sha256": "7b2ca6c19217434fe7f37765e82823ff0ab7ef77bcb6bc8b1e591e78efde4c3e"
+        },
+        "rqvae_k256": {
+          "bytes": 399351,
+          "sha256": "45089ae05558b21b5e1cf200af62288ebe65a8d2220f8b15f7acd93cf67a1360"
+        }
+      }
+    }
+  }
+}
