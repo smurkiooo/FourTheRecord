@@ -5,7 +5,9 @@
 p.s the name is a play on “for the record,” with four bytes per track in case somebody didn't catch that ;).
 The repository prepares listening histories, assigns audio-derived track codes and compares next-track ranking models.
 
-p.p.s. i plan to try to implement FLASH (Fast LLM-Aligned SimHash for Generative Recommendation) framework for building semantic IDs from this [paper by researchers from Amazon and the university of Illinois Chicago](https://arxiv.org/pdf/2610.07402) and compare it to RQ-VAE. Authors state that FLASH achieves SOTA  performance across multiple datasets without requiring any tokenizer training, while exhibiting stronger generalization in cold-start scenarios
+The RQ-VAE package with K=256 was 9.99 times smaller than Dense32. Across three training seeds, mean test HitRate@20 fell from 12.355% to 8.037%. The loss of 4.319 percentage points exceeds the limit of 0.5. The catalog covers 63.96% of qualifying test plays. [Three-seed test results](#three-seed-test-results)
+
+The SimHash experiment uses Stage I of FLASH with audio embeddings. [FLASH SimHash tokenizer](#flash-simhash-tokenizer)
 
 
 ## Motivation and goals
@@ -16,7 +18,7 @@ The target is a fourfold reduction in inference package size with a loss of at m
 
 ## Study design and algorithm
 
-The planned comparison uses one catalog and the same listening histories for three models. The baseline learns a 32-dimensional vector for each track. The second model uses codes derived from audio. The third uses the same codes reassigned among tracks by a fixed random permutation. The last comparison measures how the original audio assignment performs against that permutation.
+The initial comparison uses one catalog and the same listening histories for three models. The baseline learns a 32-dimensional vector for each track. The second model uses codes derived from audio. The third uses the same codes reassigned among tracks by a fixed random permutation. The last comparison measures how the original audio assignment performs against that permutation.
 
 ## Semantic ID theory
 
@@ -30,7 +32,7 @@ $$
 
 [Mei et al., *Semantic IDs for Music Recommendation*, §2.1](https://arxiv.org/html/2507.18800v1#S2.SS1)
 
-FourTheRecord uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
+The initial comparison uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
 
 ### Residual quantization
 
@@ -59,7 +61,7 @@ python -m pip install -r requirements-rqvae.txt
 python -m fourtherecord.rqvae
 ```
 
-The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. Before collision resolution, the tokenizer produced 28,659 distinct tuples for 30,000 tracks. A total of 2,273 tracks share their tuple with at least one other track. Active entries by level were 128, 126, 123 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001592. Recommendation quality still requires a ranking experiment.
+The run writes aligned `item_ids`, four-column `uint8` codes and tokenizer weights to `artifacts/rqvae.npz`. Before collision resolution, the tokenizer produced 28,659 distinct tuples for 30,000 tracks. A total of 2,273 tracks share their tuple with at least one other track. Active entries by level were 128, 126, 123 and 127. Mean squared reconstruction error per input coordinate on the checkpoint-selection split was 0.001592.
 
 ![Number of tracks assigned to each token, sorted within each codebook](docs/figures/rqvae-token-use.png)
 
@@ -111,7 +113,7 @@ To reproduce both comparisons, run `python scripts/plot_collisions.py` with Matp
 
 ### Shared vectors and track scores
 
-Li et al. describe how to combine a separate token embedding from each level. FourTheRecord plans to use their sum with a scale factor of $1/\sqrt{M}$. The planned score follows from the linearity of the dot product.
+Li et al. describe how to combine a separate token embedding from each level. FourTheRecord uses their sum with a scale factor of $1/\sqrt{M}$. The score follows from the linearity of the dot product.
 
 $$
 v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}E_m[c_{i,m}],\qquad h^\top v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}h^\top E_m[c_{i,m}]
@@ -199,7 +201,7 @@ Each resolved-code model achieved 11.95× compression. RQ-VAE had the highest te
 
 ### Audio assignment and the shuffled control
 
-Keeping the audio assignment improved test HitRate@20 over shuffled resolved codes for all three tokenizers. The gains were 2.654 percentage points for RQ-VAE, 2.711 for residual k-means and 1.938 for SimHash. Each paired listener interval excluded zero. These intervals describe listener variation at training seed 17. Variation across training seeds remains unmeasured.
+Keeping the audio assignment improved test HitRate@20 over shuffled resolved codes for all three tokenizers. The gains were 2.654 percentage points for RQ-VAE, 2.711 for residual k-means and 1.938 for SimHash. Each paired listener interval excluded zero. These intervals describe listener variation at training seed 17. The K=256 follow-up below repeats the comparison across three training seeds.
 
 ![Validation and test HitRate@20 for raw, resolved and shuffled track codes against Dense32](docs/figures/ranking-accuracy.png)
 

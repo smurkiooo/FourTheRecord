@@ -1,6 +1,6 @@
 # FourTheRecord (in progress)
 
-This study is in progress. Future versions of this repository will include the model comparisons.
+The RQ-VAE package with K=256 was 9.99 times smaller than Dense32. Across three training seeds, mean test HitRate@20 fell from 12.355% to 8.037%. The loss of 4.319 percentage points exceeds the limit of 0.5. The catalog covers 63.96% of qualifying test plays.
 
 ## Purpose
 
@@ -10,7 +10,7 @@ The size target is one quarter of the baseline package size or less. The maximum
 
 ## Study design and algorithm
 
-The study will compare three models. All three models will use the same catalog and the same listening histories.
+The first comparison uses three model designs. All models use the same catalog and the same listening histories.
 
 1. The baseline model uses a separate vector with 32 components for each track.
 2. The second model uses a code from the audio vector of each track.
@@ -28,7 +28,7 @@ $$
 
 [Mei et al., *Semantic IDs for Music Recommendation*, §2.1](https://arxiv.org/html/2507.18800v1#S2.SS1)
 
-FourTheRecord uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
+The initial comparison uses four levels and 128 choices per level. This gives 268,435,456 possible codes. Two tracks can still receive the same code. Each track keeps its original catalog identifier.
 
 ### Residual quantization
 
@@ -48,7 +48,7 @@ Subtracting the selected center leaves the part of the vector that the next leve
 
 ### Shared vectors and track scores
 
-Li et al. describe how to combine a separate token embedding from each level. FourTheRecord plans to use their sum with a scale factor of $1/\sqrt{M}$. The planned score follows from the linearity of the dot product.
+Li et al. describe how to combine a separate token embedding from each level. FourTheRecord uses their sum with a scale factor of $1/\sqrt{M}$. The score follows from the linearity of the dot product.
 
 $$
 v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}E_m[c_{i,m}],\qquad h^\top v_i=\frac{1}{\sqrt{M}}\sum_{m=1}^{M}h^\top E_m[c_{i,m}]
@@ -76,10 +76,17 @@ The RQ-VAE ran on a CPU. It assigned 28,659 distinct four-byte codes to 30,000 t
 
 ![Play and listener coverage by period](docs/figures/audio-catalog-coverage.png)
 
-## Results
+## Comparison results
 
-The study has no model comparison results yet. The study will measure the size of each inference package. It will also measure how often the next track is in the first 20 recommendations. Each user will have the same weight in this measurement.
+The first test used training seed 17 and K=128. After collision resolution, test HitRate@20 was 7.059% for RQ-VAE, 6.800% for residual k-means and 5.691% for SimHash. Each package used 333,815 bytes. On validation, RQ-VAE reached 6.366% with K=64, 7.277% with K=128 and 8.377% with K=256. The study selected K=256 for the final test. [Raw, resolved and shuffled codes](docs/results/ranking.md) · [Selection results](docs/results/codebook-selection.json)
 
-## Conclusion
+Each model ranked 30,000 tracks for 136,817 test targets from 8,089 listeners. HitRate@20 measures how often the next track appears in the first 20 recommendations. Each listener has equal weight. The mean gives each training seed equal weight.
 
-The model comparisons are necessary to determine if the audio codes meet both targets.
+| Model | Seed 17 | Seed 29 | Seed 43 | Mean | Package size in bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 3,988,029 |
+| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 1,084,477 |
+| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 399,351 |
+| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 399,351 |
+
+RQ-VAE gained 2.626 percentage points over shuffled codes (paired 95% interval, 2.443 to 2.812). Its loss against Dense32 was 4.319 points (4.115 to 4.518). The intervals measure variation across listeners for this catalog, these periods and these three training seeds. [Study protocol](docs/codebook-study.md) · [Full report](docs/results/codebook-test.json)
