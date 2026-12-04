@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from fourtherecord.recommend import load_package, recommend
-from fourtherecord.ranking import Ranker, evaluate, hit_at_20, load_codes, run
+from fourtherecord.ranking import Ranker, evaluate, evaluate_metrics, hit_at_20, load_codes, run
 
 
 class RankingTests(unittest.TestCase):
@@ -38,11 +38,14 @@ class RankingTests(unittest.TestCase):
                 return h
             def scores(self, h):
                 return torch.zeros(len(h), 21)
-        data = dict(users=np.array([1, 1, 2, 2, 2]), boundaries=np.array([0, 2, 5]),
-                    items=np.array([0, 20, 0, 1, 2]))
-        metric, rows = evaluate(FixedScores(), data, np.array([1, 3, 4]))
-        self.assertEqual(metric, 0.5)
-        np.testing.assert_array_equal(rows, [[1, 0, 1], [2, 2, 2]])
+        # Equal scores put the targets at ranks 1, 10, 11, 20 and 21.
+        data = dict(users=np.array([1, 1, 2, 2, 2, 2, 2]), boundaries=np.array([0, 2, 7]),
+                    items=np.array([0, 0, 0, 9, 10, 19, 20]))
+        metrics, rows = evaluate_metrics(FixedScores(), data, np.array([1, 3, 4, 5, 6]))
+        self.assertEqual(metrics["hr20"], (1 + 3 / 4) / 2)
+        self.assertEqual(metrics["hr10"], (1 + 1 / 4) / 2)
+        self.assertAlmostEqual(metrics["ndcg10"], (1 + 1 / np.log2(11) / 4) / 2)
+        np.testing.assert_array_equal(rows, [[1, 1, 1], [2, 3, 4]])
 
     def test_package_roundtrip_and_paired_control(self):
         catalog = np.arange(32, dtype=np.uint32)

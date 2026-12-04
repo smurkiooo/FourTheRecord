@@ -13,6 +13,8 @@
       "seed": 17,
       "epoch": 5,
       "test_hr20": 0.1251858990449495,
+      "test_hr10": 0.08609002935763238,
+      "test_ndcg10": 0.04846606478122879,
       "validation_hr20": 0.13376171939323708,
       "package_bytes": 3988029,
       "checkpoint_sha256": "7b2ca6c19217434fe7f37765e82823ff0ab7ef77bcb6bc8b1e591e78efde4c3e"
@@ -22,6 +24,8 @@
       "seed": 29,
       "epoch": 5,
       "test_hr20": 0.12144201105566768,
+      "test_hr10": 0.08453667987984743,
+      "test_ndcg10": 0.04720805184879964,
       "validation_hr20": 0.13145363365930973,
       "package_bytes": 3988029,
       "checkpoint_sha256": "8d42a8cca54615872b9416e4be9b12326152fd5583a8abc5337722007d435297"
@@ -31,6 +35,8 @@
       "seed": 43,
       "epoch": 5,
       "test_hr20": 0.12402932902703355,
+      "test_hr10": 0.08499046390780647,
+      "test_ndcg10": 0.047513776598091105,
       "validation_hr20": 0.13235619910322197,
       "package_bytes": 3988029,
       "checkpoint_sha256": "5431efd4319ea7a269188441f5666dc1cfd7aeafef43f029d0a2761717e8fd41"
@@ -40,6 +46,8 @@
       "seed": 17,
       "epoch": 5,
       "test_hr20": 0.05807072512439508,
+      "test_hr10": 0.03526691896580945,
+      "test_ndcg10": 0.01782838656354813,
       "validation_hr20": 0.06194634274060025,
       "package_bytes": 1084477,
       "checkpoint_sha256": "efb5c45587b0e2eab3a1c69024c5d142dfa9b60902ed91c0441567d8f2d92a3f"
@@ -49,6 +57,8 @@
       "seed": 29,
       "epoch": 5,
       "test_hr20": 0.05780462180885758,
+      "test_hr10": 0.0353059877258977,
+      "test_ndcg10": 0.017851205585360613,
       "validation_hr20": 0.06167086292206352,
       "package_bytes": 1084477,
       "checkpoint_sha256": "7adcc8c90861b5e19cd0012122a87ed9b4388ad0fb52c047531be78d4ba99741"
@@ -58,6 +68,8 @@
       "seed": 43,
       "epoch": 5,
       "test_hr20": 0.056948918766767956,
+      "test_hr10": 0.03462460210609285,
+      "test_ndcg10": 0.017512133064060284,
       "validation_hr20": 0.06199234080226447,
       "package_bytes": 1084477,
       "checkpoint_sha256": "2b9a302b1bd0cd1bc4a9da6f3e2ef45f67b1f34d8fc9212f726440b400c0b8d9"
@@ -67,6 +79,8 @@
       "seed": 17,
       "epoch": 5,
       "test_hr20": 0.08167640314397635,
+      "test_hr10": 0.05681377935659062,
+      "test_ndcg10": 0.033340493053122575,
       "validation_hr20": 0.08377146444562605,
       "package_bytes": 399351,
       "checkpoint_sha256": "45089ae05558b21b5e1cf200af62288ebe65a8d2220f8b15f7acd93cf67a1360"
@@ -76,6 +90,8 @@
       "seed": 29,
       "epoch": 5,
       "test_hr20": 0.07870602606338117,
+      "test_hr10": 0.054792022556654,
+      "test_ndcg10": 0.03225462216425143,
       "validation_hr20": 0.08402988625332375,
       "package_bytes": 399351,
       "checkpoint_sha256": "ba5812cdba8f97b20ded5ea9009676a1f5cd32f30a4e9c3a9854977028338953"
@@ -85,6 +101,8 @@
       "seed": 43,
       "epoch": 5,
       "test_hr20": 0.08071505217842005,
+      "test_hr10": 0.05639815486867747,
+      "test_ndcg10": 0.033494679600991555,
       "validation_hr20": 0.08367571185511526,
       "package_bytes": 399351,
       "checkpoint_sha256": "c08d5cc2d061c3acba24410a559e74cf894de817d0c4b8e3389a3b115879ed8b"
@@ -94,6 +112,8 @@
       "seed": 17,
       "epoch": 5,
       "test_hr20": 0.054323109621034565,
+      "test_hr10": 0.0441894808657932,
+      "test_ndcg10": 0.030352567278721234,
       "validation_hr20": 0.059204849928012226,
       "package_bytes": 399351,
       "checkpoint_sha256": "3e5fe858cfcbc0a91a0380625226c29d5eaa5290746b21d9b0e79245269a4419"
@@ -103,6 +123,8 @@
       "seed": 29,
       "epoch": 5,
       "test_hr20": 0.05383283510799302,
+      "test_hr10": 0.043903902912630126,
+      "test_ndcg10": 0.030429527747245236,
       "validation_hr20": 0.05854768715409191,
       "package_bytes": 399351,
       "checkpoint_sha256": "072788d5ecc154d9fcd7634476b74bb285606884c587647acf3da81ff93b1351"
@@ -112,6 +134,8 @@
       "seed": 43,
       "epoch": 5,
       "test_hr20": 0.054159781775711485,
+      "test_hr10": 0.04387080614061738,
+      "test_ndcg10": 0.030116127748979434,
       "validation_hr20": 0.059042265339644615,
       "package_bytes": 399351,
       "checkpoint_sha256": "0eab0e53d9e66a69055da112a7a5552745da34a89d7185137dbf8f48857ff34c"
@@ -122,6 +146,18 @@
     "dense8": 0.057608088566673536,
     "semantic": 0.08036582712859253,
     "shuffled": 0.05410524216824636
+  },
+  "mean_test_hr10": {
+    "dense32": 0.08520572438176209,
+    "dense8": 0.035065836265933334,
+    "semantic": 0.056001318927307364,
+    "shuffled": 0.04398806330634689
+  },
+  "mean_test_ndcg10": {
+    "dense32": 0.04772929774270651,
+    "dense8": 0.017730575070989674,
+    "semantic": 0.03302993160612185,
+    "shuffled": 0.030299407591648637
   },
   "contrasts": [
     {

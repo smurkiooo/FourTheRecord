@@ -28,4 +28,4 @@ done
 python3 -m scripts.codebook_study test --selection artifacts/codebook-selection.json > artifacts/codebook-test.json
 ```
 
-The test report gives equal weight to listeners, then to training seeds. For each comparison, average the three paired differences for each listener and bootstrap the resulting listener differences with 2,000 replicates (seed 109). Intervals describe listener variation conditional on this catalog, these windows and these three training seeds. The seed-17 Dense32 and K=128 test results were already public when this follow-up began.
+The test report measures HitRate@20, HitRate@10 and NDCG@10 from the one-based rank of the next track. Each metric gives equal weight to listeners, then to training seeds. For each HitRate@20 comparison, average the three paired differences for each listener and bootstrap the resulting listener differences with 2,000 replicates (seed 109). Intervals describe listener variation conditional on this catalog, these windows and these three training seeds. The seed-17 Dense32 and K=128 test results were already public when this follow-up began.

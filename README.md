@@ -182,12 +182,12 @@ With seed 17, validation HitRate@20 peaked at **13.376%** in epoch five. The sel
 
 ### Resolved semantic IDs
 
-| Representation | Validation HitRate@20 | Test HitRate@20 | Package bytes |
-| --- | ---: | ---: | ---: |
-| Dense32 | 13.376% | 12.519% | 3,988,029 |
-| RQ-VAE | 7.277% | 7.059% | 333,815 |
-| Residual k-means | 7.034% | 6.800% | 333,815 |
-| SimHash | 5.991% | 5.691% | 333,815 |
+| Representation | Validation HitRate@20 | Test HitRate@20 | Test HR@10 | Test NDCG@10 | Package bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense32 | 13.376% | 12.519% | 8.609% | 0.04847 | 3,988,029 |
+| RQ-VAE | 7.277% | 7.059% | 4.842% | 0.02815 | 333,815 |
+| Residual k-means | 7.034% | 6.800% | 4.546% | 0.02630 | 333,815 |
+| SimHash | 5.991% | 5.691% | 4.106% | 0.02434 | 333,815 |
 
 Each resolved-code model achieved 11.95× compression. RQ-VAE had the highest test HitRate@20 among them, 5.459 percentage points below Dense32 in this single-seed run. The project allows a loss of 0.5 points.
 
@@ -221,14 +221,14 @@ K=256 had the highest validation HitRate@20 among the models reaching 4× compre
 
 ### Three-seed test results
 
-Each of the twelve frozen checkpoints ranked 30,000 tracks for 136,817 targets from 8,089 listeners. The table shows macro HitRate@20.
+Each of the twelve frozen checkpoints ranked 30,000 tracks for 136,817 targets from 8,089 listeners. HR@10 counts a hit when the next track ranks in the top ten. With one relevant track, NDCG@10 is 1/log₂(1 + r) at ranks r ≤ 10 and zero otherwise. The table shows listener-averaged test metrics. Each seed has equal weight in the mean.
 
-| Model | Seed 17 | Seed 29 | Seed 43 | Mean | Serving bytes |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 3,988,029 |
-| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 1,084,477 |
-| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 399,351 |
-| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 399,351 |
+| Model | HR@20 (17) | HR@20 (29) | HR@20 (43) | Mean HR@20 | Mean HR@10 | Mean NDCG@10 | Serving bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 8.521% | 0.04773 | 3,988,029 |
+| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 3.507% | 0.01773 | 1,084,477 |
+| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 5.600% | 0.03303 | 399,351 |
+| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 4.399% | 0.03030 | 399,351 |
 
 The K=256 package achieved 9.99× compression relative to Dense32. Mean test accuracy fell by 4.319 percentage points (paired 95% interval for RQ-VAE minus Dense32: −4.518 to −4.115). The entire interval exceeds the allowed loss of 0.5 points. RQ-VAE gained 2.626 points over its shuffled control (2.443 to 2.812) and 2.276 points over Dense8 (2.028 to 2.542).
 

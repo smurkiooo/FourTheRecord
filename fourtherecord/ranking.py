@@ -1,4 +1,4 @@
-"""Train a next-track GRU and measure macro HitRate@20 over the entire catalog."""
+"""Train a next-track GRU and measure listener-averaged ranking metrics over the entire catalog."""
 
 import argparse
 import json
@@ -50,27 +50,41 @@ def batch(data, targets):
             torch.from_numpy(data["items"][targets]).long())
 
 
-def hit_at_20(scores, targets):
+def target_ranks(scores, targets):
     # The catalog is sorted by item ID, which breaks exact ties.
     indices = torch.arange(scores.shape[1])
     target_scores = scores.gather(1, targets[:, None])
     ahead = (scores > target_scores) | ((scores == target_scores) & (indices < targets[:, None]))
-    return ahead.sum(dim=1) < 20
+    return 1 + ahead.sum(dim=1)
+
+
+def hit_at_20(scores, targets):
+    return target_ranks(scores, targets) <= 20
 
 
 @torch.no_grad()
-def evaluate(model, data, targets):
+def evaluate_metrics(model, data, targets):
     users, inverse = np.unique(data["users"][targets], return_inverse=True)
-    hits = []
+    ranks = []
     for start in range(0, len(targets), 128):
         h, lengths, y = batch(data, targets[start:start + 128])
         scores = model.scores(model(h, lengths))
         if not scores.isfinite().all():
             raise ValueError("Non-finite catalog scores")
-        hits.append(hit_at_20(scores, y).numpy())
+        ranks.append(target_ranks(scores, y).numpy())
     counts = np.bincount(inverse)
-    totals = np.bincount(inverse, weights=np.concatenate(hits)).astype(np.int64)
-    return float((totals / counts).mean()), np.stack([users, totals, counts], axis=1)
+    ranks = np.concatenate(ranks)
+    hits20 = np.bincount(inverse, weights=ranks <= 20).astype(np.int64)
+    hits10 = np.bincount(inverse, weights=ranks <= 10)
+    dcg10 = np.bincount(inverse, weights=(ranks <= 10) / np.log2(1 + ranks))
+    metrics = dict(hr20=float((hits20 / counts).mean()), hr10=float((hits10 / counts).mean()),
+                   ndcg10=float((dcg10 / counts).mean()))
+    return metrics, np.stack([users, hits20, counts], axis=1)
+
+
+def evaluate(model, data, targets):
+    metrics, per_user = evaluate_metrics(model, data, targets)
+    return metrics["hr20"], per_user
 
 
 def load_codes(path, key, shuffle, catalog, k=128):
@@ -133,8 +147,10 @@ def run(args):
                 optimizer.step()
                 loss_sum += loss.item() * len(y)
             model.eval()
-            metric, per_user = evaluate(model, data, validation)
+            metrics, per_user = evaluate_metrics(model, data, validation)
+            metric = metrics["hr20"]
             entry = dict(epoch=epoch, loss=loss_sum / len(train), validation_hr20=metric,
+                         validation_hr10=metrics["hr10"], validation_ndcg10=metrics["ndcg10"],
                          seconds=perf_counter() - start)
             print(entry, flush=True)
             log.append(entry)
@@ -152,9 +168,12 @@ def run(args):
                        code_key=args.code_key, shuffled=args.shuffle, catalog=len(catalog),
                        training_targets=len(train), validation_targets=len(validation),
                        queries=str(args.queries), best_epoch=best_epoch, validation_hr20=best,
+                       validation_hr10=log[best_epoch - 1]["validation_hr10"],
+                       validation_ndcg10=log[best_epoch - 1]["validation_ndcg10"],
                        package_bytes=package.stat().st_size, epochs=log)
         if args.test:
-            summary["test_hr20"], per_user = evaluate(model, data, data["test"])
+            metrics, per_user = evaluate_metrics(model, data, data["test"])
+            summary.update({f"test_{key}": value for key, value in metrics.items()})
             summary["test_targets"] = len(data["test"])
             np.save(stage / "test_users.npy", per_user)
         (stage / "results.json").write_text(json.dumps(summary, indent=2) + "\n")

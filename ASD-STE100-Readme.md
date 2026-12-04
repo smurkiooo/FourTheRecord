@@ -80,13 +80,13 @@ The RQ-VAE ran on a CPU. It assigned 28,659 distinct four-byte codes to 30,000 t
 
 The first test used training seed 17 and K=128. After collision resolution, test HitRate@20 was 7.059% for RQ-VAE, 6.800% for residual k-means and 5.691% for SimHash. Each package used 333,815 bytes. On validation, RQ-VAE reached 6.366% with K=64, 7.277% with K=128 and 8.377% with K=256. The study selected K=256 for the final test. [Raw, resolved and shuffled codes](docs/results/ranking.md) · [Selection results](docs/results/codebook-selection.json)
 
-Each model ranked 30,000 tracks for 136,817 test targets from 8,089 listeners. HitRate@20 measures how often the next track appears in the first 20 recommendations. Each listener has equal weight. The mean gives each training seed equal weight.
+Each model ranked 30,000 tracks for 136,817 test targets from 8,089 listeners. HitRate@20 measures how often the next track appears in the first 20 recommendations. HR@10 counts a hit when the next track ranks in the top ten. With one relevant track, NDCG@10 is 1/log₂(1 + r) at ranks r ≤ 10 and zero otherwise. Each listener has equal weight. The mean gives each training seed equal weight.
 
-| Model | Seed 17 | Seed 29 | Seed 43 | Mean | Package size in bytes |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 3,988,029 |
-| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 1,084,477 |
-| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 399,351 |
-| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 399,351 |
+| Model | HR@20 (17) | HR@20 (29) | HR@20 (43) | Mean HR@20 | Mean HR@10 | Mean NDCG@10 | Package size in bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense32 | 12.519% | 12.144% | 12.403% | 12.355% | 8.521% | 0.04773 | 3,988,029 |
+| Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 3.507% | 0.01773 | 1,084,477 |
+| RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 5.600% | 0.03303 | 399,351 |
+| Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 4.399% | 0.03030 | 399,351 |
 
 RQ-VAE gained 2.626 percentage points over shuffled codes (paired 95% interval, 2.443 to 2.812). Its loss against Dense32 was 4.319 points (4.115 to 4.518). The intervals measure variation across listeners for this catalog, these periods and these three training seeds. [Study protocol](docs/codebook-study.md) · [Full report](docs/results/codebook-test.json)

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from fourtherecord.ranking import evaluate
+from fourtherecord.ranking import evaluate_metrics
 from fourtherecord.recommend import load_package
 from scripts.report_rankers import paired_interval, read_run
 
@@ -122,13 +122,14 @@ def final_report(selection):
                 raise ValueError(f"Incorrect codebook size in {path}")
         elif model.codes is not None:
             raise ValueError(f"Expected dense lookup in {path}")
-        metric, rows = evaluate(model, data, data["test"])
+        metrics, rows = evaluate_metrics(model, data, data["test"])
         np.testing.assert_array_equal(rows[:, 0], users)
         np.testing.assert_array_equal(rows[:, 2], counts)
         if "test_hr20" in run:
             np.testing.assert_array_equal(rows, np.load(path / "test_users.npy"))
         rates[name].append(rows[:, 1] / counts)
-        results.append(dict(model=name, seed=seed, epoch=run["best_epoch"], test_hr20=metric,
+        results.append(dict(model=name, seed=seed, epoch=run["best_epoch"], test_hr20=metrics["hr20"],
+                            test_hr10=metrics["hr10"], test_ndcg10=metrics["ndcg10"],
                             validation_hr20=run["validation_hr20"], package_bytes=package.stat().st_size,
                             checkpoint_sha256=checksum))
     contrasts = []
@@ -138,8 +139,13 @@ def final_report(selection):
         by_user = diff.mean(axis=0)
         contrasts.append(dict(model=name, reference=reference, delta_pp=float(by_user.mean()),
                               seed_delta_pp=diff.mean(axis=1).tolist(), ci95_pp=paired_interval(by_user).tolist()))
+    means_at_10 = {
+        f"mean_{metric}": {m: float(np.mean([r[metric] for r in results if r["model"] == m]))
+                           for m in MODELS}
+        for metric in ("test_hr10", "test_ndcg10")
+    }
     return dict(selected_k=k, seeds=SEEDS, users=len(users), targets=int(counts.sum()), runs=results,
-                mean_test_hr20={m:float(np.mean(v)) for m,v in rates.items()}, contrasts=contrasts)
+                mean_test_hr20={m:float(np.mean(v)) for m,v in rates.items()}, **means_at_10, contrasts=contrasts)
 
 
 if __name__ == "__main__":
