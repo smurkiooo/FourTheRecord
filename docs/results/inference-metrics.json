@@ -1,0 +1,212 @@
+{
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.7",
+  "torch": "2.14.0",
+  "numpy": "2.4.3",
+  "threads": 1,
+  "seed": 127,
+  "warmup": 24,
+  "requests_per_worker": 200,
+  "history_lengths": {
+    "1": 1,
+    "19": 1,
+    "20": 1,
+    "32": 197
+  },
+  "queries_sha256": "f1b50cd0a36e4444b4c0644201d0d9f227da2fbbb9191b9154b31089edaa3ee8",
+  "checkpoints": {
+    "dense32": "7b2ca6c19217434fe7f37765e82823ff0ab7ef77bcb6bc8b1e591e78efde4c3e",
+    "dense8": "efb5c45587b0e2eab3a1c69024c5d142dfa9b60902ed91c0441567d8f2d92a3f",
+    "rqvae_k256": "45089ae05558b21b5e1cf200af62288ebe65a8d2220f8b15f7acd93cf67a1360"
+  },
+  "summary": {
+    "dense32": {
+      "p50_ms": 2.4437397499999998,
+      "p95_ms": 2.5638674,
+      "baseline_peak_mib": 229.359375,
+      "loaded_peak_mib": 238.171875,
+      "peak_mib": 242.2421875,
+      "peak_growth_mib": 12.8671875
+    },
+    "dense8": {
+      "p50_ms": 2.40300025,
+      "p95_ms": 2.4997802,
+      "baseline_peak_mib": 229.4453125,
+      "loaded_peak_mib": 232.328125,
+      "peak_mib": 235.9296875,
+      "peak_growth_mib": 6.515625
+    },
+    "rqvae_k256": {
+      "p50_ms": 2.561896,
+      "p95_ms": 2.7219678499999995,
+      "baseline_peak_mib": 229.40625,
+      "loaded_peak_mib": 230.78125,
+      "peak_mib": 235.3828125,
+      "peak_growth_mib": 6.0
+    }
+  },
+  "runs": [
+    {
+      "model": "dense32",
+      "p50_ms": 2.4555415,
+      "p95_ms": 2.5947559499999997,
+      "baseline_peak_mib": 229.421875,
+      "loaded_peak_mib": 238.203125,
+      "peak_mib": 242.3125,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.4001665,
+      "p95_ms": 2.48651875,
+      "baseline_peak_mib": 229.328125,
+      "loaded_peak_mib": 232.21875,
+      "peak_mib": 235.828125,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.5524994999999997,
+      "p95_ms": 2.6937646,
+      "baseline_peak_mib": 229.390625,
+      "loaded_peak_mib": 230.78125,
+      "peak_mib": 235.390625,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense32",
+      "p50_ms": 2.4414795,
+      "p95_ms": 2.60182675,
+      "baseline_peak_mib": 229.34375,
+      "loaded_peak_mib": 238.125,
+      "peak_mib": 242.1875,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.613562,
+      "p95_ms": 2.9043981999999997,
+      "baseline_peak_mib": 229.421875,
+      "loaded_peak_mib": 230.78125,
+      "peak_mib": 235.375,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.418,
+      "p95_ms": 2.54691605,
+      "baseline_peak_mib": 229.453125,
+      "loaded_peak_mib": 232.328125,
+      "peak_mib": 235.984375,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.3998125,
+      "p95_ms": 2.4948149,
+      "baseline_peak_mib": 229.484375,
+      "loaded_peak_mib": 232.359375,
+      "peak_mib": 235.921875,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "dense32",
+      "p50_ms": 2.4250835,
+      "p95_ms": 2.5065479,
+      "baseline_peak_mib": 229.375,
+      "loaded_peak_mib": 238.171875,
+      "peak_mib": 242.21875,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.558521,
+      "p95_ms": 2.7030815999999995,
+      "baseline_peak_mib": 229.53125,
+      "loaded_peak_mib": 230.921875,
+      "peak_mib": 235.546875,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.411187,
+      "p95_ms": 2.5047455,
+      "baseline_peak_mib": 229.5,
+      "loaded_peak_mib": 232.359375,
+      "peak_mib": 235.9375,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.565271,
+      "p95_ms": 2.75698365,
+      "baseline_peak_mib": 229.609375,
+      "loaded_peak_mib": 230.984375,
+      "peak_mib": 235.546875,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense32",
+      "p50_ms": 2.4459999999999997,
+      "p95_ms": 2.5545827,
+      "baseline_peak_mib": 229.34375,
+      "loaded_peak_mib": 238.171875,
+      "peak_mib": 242.265625,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.5775625,
+      "p95_ms": 2.72917885,
+      "baseline_peak_mib": 229.140625,
+      "loaded_peak_mib": 230.53125,
+      "peak_mib": 235.140625,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense32",
+      "p50_ms": 2.4503125,
+      "p95_ms": 2.5731520999999997,
+      "baseline_peak_mib": 229.25,
+      "loaded_peak_mib": 238.03125,
+      "peak_mib": 242.21875,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.3983119999999998,
+      "p95_ms": 2.4870045,
+      "baseline_peak_mib": 229.3125,
+      "loaded_peak_mib": 232.203125,
+      "peak_mib": 235.859375,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "rqvae_k256",
+      "p50_ms": 2.5544795000000002,
+      "p95_ms": 2.7147568499999997,
+      "baseline_peak_mib": 229.34375,
+      "loaded_peak_mib": 230.734375,
+      "peak_mib": 235.375,
+      "top20_sha256": "8af86e3e3de4f5dacd367cf2ea854e900c1b1d6c3de98b55f3880e54dde116c9"
+    },
+    {
+      "model": "dense8",
+      "p50_ms": 2.405834,
+      "p95_ms": 2.7117898999999994,
+      "baseline_peak_mib": 229.4375,
+      "loaded_peak_mib": 232.328125,
+      "peak_mib": 237.125,
+      "top20_sha256": "5b40abb0d6847f02079993c3fc4835c2832178ff9edfa37f74adf0df4d5627ed"
+    },
+    {
+      "model": "dense32",
+      "p50_ms": 2.4379795,
+      "p95_ms": 2.5418205499999997,
+      "baseline_peak_mib": 229.6875,
+      "loaded_peak_mib": 238.453125,
+      "peak_mib": 242.5,
+      "top20_sha256": "546743b98d22261dd7145759f05bad03be9f9adc4b13d42a0e73f839e94985e0"
+    }
+  ]
+}

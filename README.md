@@ -258,3 +258,19 @@ Reproduce the experiment — `python3 -m scripts.recency_bonus`. [Per-seed resul
 ### Full-stream and historical evaluation
 
 On the latest test window, Dense32 reached 12.518% HR@20 across all eligible catalog targets and 8.149% across all 1,536,609 cleaned plays. RQ-VAE K=256 reached 8.171% and 5.269%, respectively (seed 17). The full-stream metric counts a miss when the target falls outside the catalog or the listener has no earlier catalog play. The comparison also separates organic and recommendation-driven plays and repeats training on earlier windows. [Temporal comparison and reproduction](docs/temporal-comparison.md)
+
+## CPU inference latency and memory
+
+One request returns 20 track IDs from the full 30,000-track catalog. The timer covers the public `recommend` call, including ID lookup, the GRU, scoring, sorting and output. We used the seed-17 packages, one CPU thread, batch size one and the default score without a recency bonus. The host was an Apple M1 running macOS 27.0.1 with PyTorch 2.14.0.
+
+| Model | p50 (ms) | p95 (ms) | Peak RSS (MiB) | Peak increase (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Dense32 | 2.44 | 2.56 | 242.24 | 12.87 |
+| Dense8 | 2.40 | 2.50 | 235.93 | 6.52 |
+| RQ-VAE K=256 | 2.56 | 2.72 | 235.38 | 6.00 |
+
+Each model ran in six fresh processes. All six model orders were used. Each process used the same 24 warm-up histories and 200 measured histories drawn from held-out targets. Of the 200 histories, 197 contained 32 tracks. The table gives the median of the six process results for each metric. The p95 is the 95th percentile of warm request times within a process. Peak RSS is the process high-water mark through package loading and inference. The increase is measured from that process's peak after imports and input preparation.
+
+On this workload, RQ-VAE used less peak memory than Dense32 and had a higher median latency. The 9.99× reduction in package size produced a much smaller reduction in total process memory. The measurements cover sequential requests to an already loaded model. Concurrent service traffic and start-up latency require separate measurements.
+
+Run `python3 -m scripts.benchmark_inference` from the repository root with the original packages and query archive. [Per-process measurements and environment](docs/results/inference-metrics.json)
