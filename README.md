@@ -229,12 +229,31 @@ Each of the twelve frozen checkpoints ranked 30,000 tracks for 136,817 targets f
 | Dense8 | 5.807% | 5.780% | 5.695% | 5.761% | 3.507% | 0.01773 | 1,084,477 |
 | RQ-VAE K=256 | 8.168% | 7.871% | 8.072% | 8.037% | 5.600% | 0.03303 | 399,351 |
 | Shuffled K=256 | 5.432% | 5.383% | 5.416% | 5.411% | 4.399% | 0.03030 | 399,351 |
+| Dense32 + recency bonus | 19.677% | 19.571% | 19.572% | 19.607% | 13.971% | 0.08162 | 3,988,029 |
+| RQ-VAE K=256 + recency bonus | 18.909% | 18.889% | 18.885% | 18.894% | 13.608% | 0.08034 | 399,351 |
 
-The K=256 package achieved 9.99× compression relative to Dense32. Mean test accuracy fell by 4.319 percentage points (paired 95% interval for RQ-VAE minus Dense32: −4.518 to −4.115). The entire interval exceeds the allowed loss of 0.5 points. RQ-VAE gained 2.626 points over its shuffled control (2.443 to 2.812) and 2.276 points over Dense8 (2.028 to 2.542).
+The K=256 package achieved 9.99× compression relative to Dense32. Without the bonus, mean test accuracy fell by 4.319 percentage points (paired 95% interval for RQ-VAE minus Dense32: −4.518 to −4.115). The entire interval exceeds the allowed loss of 0.5 points. RQ-VAE gained 2.626 points over its shuffled control (2.443 to 2.812) and 2.276 points over Dense8 (2.028 to 2.542).
 
 ![Validation size and accuracy for five candidates, alongside test HitRate@20 by training seed](docs/figures/codebook-study.png)
 
 The dotted lines mark the maximum package size and minimum validation accuracy allowed by the study targets. Reproduce the figure with `python3 scripts/plot_codebook_study.py`. [Per-seed results, paired intervals and checkpoint checksums](docs/results/codebook-test.json)
+
+### Last-play recency bonus
+
+This experiment measures how many recent repeats a score bonus can recover in the top 20 and how many hits it costs on other tracks. A track receives λ × 2^(−d/8) added to its score, where d counts catalog plays since its last occurrence in the 32-play history. The latest track has d=0. Tracks outside the history get zero bonus.
+
+Each model uses one strength selected by mean validation HR@20 across three seeds from the same grid (0, 0.5, 1, 2, 4, 8, 16, 32, 64). Validation selected 16 for Dense32 and 32 for RQ-VAE. The bonus rows in the main table use the same checkpoints and 136,817 test targets as their baselines. Package sizes refer to the model files. Set the strength with `--recency-strength`. Recency alone reached 18.505% HR@20 on these same targets.
+
+Change in mean test HR@20, in percentage points. The two contributions use the same denominator and sum to the total before rounding.
+
+| Model | Track in history | Track outside history | Total |
+| --- | ---: | ---: | ---: |
+| Dense32 | +10.960 | -3.709 | +7.252 |
+| RQ-VAE K=256 | +13.574 | -2.716 | +10.858 |
+
+The bonus reduced the HR@20 gap between the models from 4.319 to 0.712 percentage points. The permitted loss is 0.5 points.
+
+Reproduce the experiment — `python3 -m scripts.recency_bonus`. [Per-seed results and validation sweep](docs/results/recency-bonus.json)
 
 ### Full-stream and historical evaluation
 
